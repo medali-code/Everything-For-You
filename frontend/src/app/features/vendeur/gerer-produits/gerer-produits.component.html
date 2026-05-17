@@ -1,0 +1,536 @@
+<div class="gp-page">
+
+  <!-- ═══ HEADER ═══════════════════════════════════════════════════════════ -->
+  <div class="gp-header">
+    <div class="gp-header-left">
+      <span class="gp-eyebrow">Espace Vendeur</span>
+      <h1 class="gp-title">Mes Produits</h1>
+      <p class="gp-sub">Gérez votre catalogue en toute simplicité</p>
+    </div>
+    <button class="btn-new" (click)="openAdd()">
+      <i class="bi bi-plus-lg"></i>
+      <span>Nouveau produit</span>
+    </button>
+  </div>
+
+  <!-- ═══ STATS ════════════════════════════════════════════════════════════ -->
+  <div class="stats-row">
+    <div class="stat-card" [class.active]="activeFilter() === 'tous'" (click)="activeFilter.set('tous')">
+      <div class="stat-icon ink"><i class="bi bi-grid-3x3-gap"></i></div>
+      <div class="stat-body">
+        <span class="stat-num">{{ stats().total }}</span>
+        <span class="stat-lbl">Total</span>
+      </div>
+    </div>
+    <div class="stat-card" [class.active]="activeFilter() === 'stock'" (click)="activeFilter.set('stock')">
+      <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+      <div class="stat-body">
+        <span class="stat-num">{{ stats().stock }}</span>
+        <span class="stat-lbl">En stock</span>
+      </div>
+    </div>
+    <div class="stat-card" [class.active]="activeFilter() === 'rupture'" (click)="activeFilter.set('rupture')">
+      <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
+      <div class="stat-body">
+        <span class="stat-num">{{ stats().rupture }}</span>
+        <span class="stat-lbl">Rupture</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="stat-body">
+        <span class="stat-num">{{ stats().faible }}</span>
+        <span class="stat-lbl">Stock faible</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ALERTS ═══════════════════════════════════════════════════════════ -->
+  <div class="alert-success-bar" *ngIf="successMsg()">
+    <i class="bi bi-check-circle-fill"></i> {{ successMsg() }}
+  </div>
+  <div class="alert-error-bar" *ngIf="errorMsg() && !showModal()">
+    <i class="bi bi-exclamation-circle-fill"></i> {{ errorMsg() }}
+  </div>
+
+  <!-- ═══ TOOLBAR ══════════════════════════════════════════════════════════ -->
+  <div class="gp-toolbar">
+
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input type="text"
+             placeholder="Rechercher un produit..."
+             [value]="searchTerm()"
+             (input)="searchTerm.set($any($event.target).value)">
+      <button *ngIf="searchTerm()" class="clear-x" (click)="searchTerm.set('')">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <!-- Filtre catégorie -->
+    <select class="category-filter"
+            [value]="activeCategory()"
+            (change)="activeCategory.set($any($event.target).value)">
+      <option value="">Toutes les catégories</option>
+      <option *ngFor="let cat of categories" [value]="cat">
+        {{ getCategoryLabel(cat) }}
+      </option>
+    </select>
+
+    <div class="toolbar-right">
+      <span class="result-lbl"><strong>{{ filteredProduits().length }}</strong> produit(s)</span>
+
+      <!-- Bouton reset filtres -->
+      <button class="btn-reset-filters"
+              *ngIf="activeCategory() || activeFilter() !== 'tous' || searchTerm()"
+              (click)="activeCategory.set(''); activeFilter.set('tous'); searchTerm.set('')"
+              title="Réinitialiser les filtres">
+        <i class="bi bi-x-circle"></i>
+      </button>
+
+      <div class="view-btns">
+        <button [class.active]="viewMode() === 'grid'" (click)="viewMode.set('grid')">
+          <i class="bi bi-grid"></i>
+        </button>
+        <button [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')">
+          <i class="bi bi-list-ul"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ ACTIVE FILTERS CHIPS ════════════════════════════════════════════ -->
+  <div class="active-filters-row"
+       *ngIf="activeCategory() || activeFilter() !== 'tous'">
+    <span class="filter-chip" *ngIf="activeFilter() !== 'tous'">
+      <i class="bi bi-funnel-fill"></i>
+      {{ activeFilter() === 'stock' ? 'En stock' : 'Rupture de stock' }}
+      <button (click)="activeFilter.set('tous')"><i class="bi bi-x"></i></button>
+    </span>
+    <span class="filter-chip" *ngIf="activeCategory()">
+      <i class="bi bi-tag-fill"></i>
+      {{ getCategoryLabel(activeCategory()) }}
+      <button (click)="activeCategory.set('')"><i class="bi bi-x"></i></button>
+    </span>
+  </div>
+
+  <!-- ═══ LOADING ══════════════════════════════════════════════════════════ -->
+  <div *ngIf="loading()" class="loading-grid">
+    <div class="sk-card" *ngFor="let i of [1,2,3,4,5,6]">
+      <div class="sk sk-img"></div>
+      <div class="sk sk-line w60"></div>
+      <div class="sk sk-line w40"></div>
+      <div class="sk sk-line w80"></div>
+      <div class="sk sk-actions"></div>
+    </div>
+  </div>
+
+  <!-- ═══ GRID / LIST ══════════════════════════════════════════════════════ -->
+  <div *ngIf="!loading()" class="products-wrap" [class.list-mode]="viewMode() === 'list'">
+
+    <div *ngFor="let p of filteredProduits(); trackBy: trackById"
+         class="p-card"
+         [class.deleting]="deleting() === (p._id ?? p.id)">
+
+      <!-- Image zone -->
+      <div class="p-img-zone">
+        <img *ngIf="getDisplayImage(p)"
+             [src]="getDisplayImage(p)"
+             [alt]="p.nom"
+             class="p-img"
+             loading="lazy">
+        <div *ngIf="!getDisplayImage(p)" class="p-img-empty">
+          <i class="bi bi-box-seam"></i>
+        </div>
+
+        <span class="p-stock-badge"     *ngIf="p.stock === 0">Rupture</span>
+        <span class="p-stock-badge low" *ngIf="p.stock > 0 && p.stock <= 5">{{ p.stock }} restants</span>
+
+        <span class="p-img-count"
+              *ngIf="getProductImages(p).length > 1">
+          <i class="bi bi-images"></i> {{ getProductImages(p).length }}
+        </span>
+
+        <div class="p-color-dots" *ngIf="p.couleurs && p.couleurs.length > 0">
+          <span *ngFor="let c of p.couleurs.slice(0, 6)"
+                class="p-dot"
+                [style.background]="c"
+                [title]="c"
+                [class.has-image]="hasImageForColor(p, c)"
+                (mouseenter)="hoverColor(p, c)"
+                (mouseleave)="hoverColor(p, null)">
+          </span>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="p-info">
+        <div class="p-cat">{{ getCategoryLabel(p.category) }}</div>
+        <h3 class="p-nom">{{ p.nom }}</h3>
+        <p class="p-desc">{{ p.description }}</p>
+        <div class="p-meta">
+          <span class="p-prix">{{ p.prix | number:'1.2-2' }}<em> DT</em></span>
+          <span class="p-stk"
+                [class.ok]="p.stock > 5"
+                [class.low]="p.stock > 0 && p.stock <= 5"
+                [class.out]="p.stock === 0">
+            <i class="bi bi-box"></i> {{ p.stock }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="p-actions">
+        <button class="p-btn-edit" (click)="openEdit(p)">
+          <i class="bi bi-pencil"></i> Modifier
+        </button>
+        <button class="p-btn-del"
+                (click)="confirmDelete(p._id ?? p.id)"
+                [disabled]="deleting() === (p._id ?? p.id)">
+          <span *ngIf="deleting() === (p._id ?? p.id)" class="mini-spin"></span>
+          <i class="bi bi-trash" *ngIf="deleting() !== (p._id ?? p.id)"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Empty -->
+    <div class="gp-empty" *ngIf="filteredProduits().length === 0">
+      <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+      <h4>Aucun produit trouvé</h4>
+      <p>Ajoutez votre premier produit ou modifiez vos filtres.</p>
+      <button class="btn-new-sm" (click)="openAdd()">
+        <i class="bi bi-plus-lg"></i> Ajouter un produit
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     MODAL — Création / Édition
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="gp-modal-overlay" *ngIf="showModal()" (click)="closeModal()">
+  <div class="gp-modal" (click)="$event.stopPropagation()">
+
+    <!-- Modal header -->
+    <div class="gm-header">
+      <div class="gm-title-wrap">
+        <div class="gm-icon">
+          <i class="bi"
+             [class.bi-plus-circle-fill]="!selectedProduit()"
+             [class.bi-pencil-fill]="selectedProduit()"></i>
+        </div>
+        <div>
+          <h2 class="gm-title">{{ selectedProduit() ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+          <p class="gm-sub">{{ selectedProduit() ? 'Mettez à jour les informations' : 'Remplissez les informations du produit' }}</p>
+        </div>
+      </div>
+      <button class="gm-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <!-- Modal body -->
+    <div class="gm-body">
+
+      <div class="gm-error" *ngIf="errorMsg()">
+        <i class="bi bi-exclamation-circle"></i> {{ errorMsg() }}
+      </div>
+
+      <form [formGroup]="form" class="gm-form">
+
+        <!-- ─── IMAGES MULTI ────────────────────────────────────────────── -->
+        <div class="gm-section">
+          <label class="gm-label">
+            Images du produit
+            <span class="gm-optional">— une image par couleur possible</span>
+          </label>
+
+          <div class="multi-img-main"
+               [class.has-img]="productImages().length > 0"
+               (click)="productImages().length === 0 && fileInput.click()"
+               (dragover)="$event.preventDefault()"
+               (drop)="onFilesSelected($event)">
+
+            <ng-container *ngIf="productImages().length > 0; else imgPlaceholder">
+              <img [src]="productImages()[activeImageIndex()].url"
+                   class="img-preview"
+                   alt="Aperçu image">
+
+              <div class="img-color-badge"
+                   *ngIf="productImages()[activeImageIndex()].couleur"
+                   [style.background]="productImages()[activeImageIndex()].couleur"
+                   [title]="'Couleur liée : ' + productImages()[activeImageIndex()].couleur">
+                <i class="bi bi-link-45deg"></i>
+              </div>
+
+              <div class="img-index-badge">
+                {{ activeImageIndex() + 1 }} / {{ productImages().length }}
+              </div>
+
+              <button class="img-remove-btn"
+                      type="button"
+                      (click)="$event.stopPropagation(); removeImage(activeImageIndex())">
+                <i class="bi bi-x-circle-fill"></i>
+              </button>
+            </ng-container>
+
+            <ng-template #imgPlaceholder>
+              <div class="img-placeholder">
+                <div class="img-placeholder-icon"><i class="bi bi-images"></i></div>
+                <p>Glissez vos images ici ou <strong>cliquez pour parcourir</strong></p>
+                <small>Plusieurs images supportées · JPG, PNG, WEBP · max 5 MB par image</small>
+              </div>
+            </ng-template>
+          </div>
+
+          <div class="img-thumbs" *ngIf="productImages().length > 0">
+            <div *ngFor="let img of productImages(); let i = index"
+                 class="img-thumb"
+                 [class.active]="activeImageIndex() === i"
+                 (click)="activeImageIndex.set(i)">
+              <img [src]="img.url" [alt]="'Image ' + (i + 1)">
+              <span class="thumb-color-dot"
+                    *ngIf="img.couleur"
+                    [style.background]="img.couleur"
+                    [title]="img.couleur"></span>
+              <span class="thumb-new-badge" *ngIf="!img.isExisting">
+                <i class="bi bi-plus-sm"></i>
+              </span>
+            </div>
+            <div class="img-thumb add-thumb" (click)="fileInput.click()" title="Ajouter des images">
+              <i class="bi bi-plus-lg"></i>
+            </div>
+          </div>
+
+          <!-- Zone lier couleur ↔ image active — ?.couleur corrigé en .couleur -->
+          <div class="img-color-link"
+               *ngIf="productImages().length > 0 && selectedColors().length > 0">
+            <span class="link-label">
+              <i class="bi bi-palette"></i>
+              Lier une couleur à l'image
+              <strong>#{{ activeImageIndex() + 1 }}</strong> :
+            </span>
+            <div class="link-swatches">
+              <button *ngFor="let c of selectedColors()"
+                      type="button"
+                      class="link-swatch"
+                      [style.background]="c"
+                      [class.linked]="productImages()[activeImageIndex()].couleur === c"
+                      [title]="productImages()[activeImageIndex()].couleur === c
+                               ? 'Délier cette couleur'
+                               : 'Lier cette couleur à l\'image #' + (activeImageIndex() + 1)"
+                      (click)="linkColorToActiveImage(c)">
+                <i class="bi bi-check"
+                   *ngIf="productImages()[activeImageIndex()].couleur === c"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="gm-hint"
+             *ngIf="productImages().length > 0 && selectedColors().length === 0">
+            <i class="bi bi-info-circle"></i>
+            Sélectionnez des couleurs ci-dessous puis liez-les à chaque image.
+          </p>
+          <p class="gm-hint" *ngIf="productImages().length === 0">
+            <i class="bi bi-info-circle"></i>
+            Ajoutez plusieurs images — une par couleur disponible.
+          </p>
+
+          <input #fileInput
+                 type="file"
+                 accept="image/*"
+                 multiple
+                 class="hidden-input"
+                 (change)="onFilesSelected($event)">
+        </div>
+
+        <!-- ─── NOM ────────────────────────────────────────────────────── -->
+        <div class="gm-field">
+          <label class="gm-label">Nom du produit <span class="req">*</span></label>
+          <input type="text"
+                 class="gm-input"
+                 formControlName="nom"
+                 placeholder="Ex : Robe d'été fleurie"
+                 [class.invalid]="form.get('nom')?.invalid && form.get('nom')?.touched">
+          <span class="field-err"
+                *ngIf="form.get('nom')?.invalid && form.get('nom')?.touched">
+            Ce champ est requis.
+          </span>
+        </div>
+
+        <!-- ─── DESCRIPTION ────────────────────────────────────────────── -->
+        <div class="gm-field">
+          <label class="gm-label">Description <span class="req">*</span></label>
+          <textarea class="gm-input gm-textarea"
+                    rows="3"
+                    formControlName="description"
+                    placeholder="Décrivez votre produit en détail..."
+                    [class.invalid]="form.get('description')?.invalid && form.get('description')?.touched">
+          </textarea>
+          <span class="field-err"
+                *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
+            Ce champ est requis.
+          </span>
+        </div>
+
+        <!-- ─── PRIX + STOCK ───────────────────────────────────────────── -->
+        <div class="gm-row">
+          <div class="gm-field">
+            <label class="gm-label">Prix (DT) <span class="req">*</span></label>
+            <div class="gm-input-icon">
+              <span class="input-prefix">DT</span>
+              <input type="number"
+                     class="gm-input has-prefix"
+                     formControlName="prix"
+                     min="0" step="0.01"
+                     placeholder="0.00"
+                     [class.invalid]="form.get('prix')?.invalid && form.get('prix')?.touched">
+            </div>
+            <span class="field-err"
+                  *ngIf="form.get('prix')?.invalid && form.get('prix')?.touched">
+              Prix invalide.
+            </span>
+          </div>
+
+          <div class="gm-field">
+            <label class="gm-label">Stock <span class="req">*</span></label>
+            <div class="gm-input-icon">
+              <span class="input-prefix"><i class="bi bi-box"></i></span>
+              <input type="number"
+                     class="gm-input has-prefix"
+                     formControlName="stock"
+                     min="0"
+                     placeholder="0"
+                     [class.invalid]="form.get('stock')?.invalid && form.get('stock')?.touched">
+            </div>
+            <span class="field-err"
+                  *ngIf="form.get('stock')?.invalid && form.get('stock')?.touched">
+              Stock invalide.
+            </span>
+          </div>
+        </div>
+
+        <!-- ─── CATÉGORIE ──────────────────────────────────────────────── -->
+        <div class="gm-field">
+          <label class="gm-label">Catégorie <span class="req">*</span></label>
+          <select class="gm-input gm-select"
+                  formControlName="category"
+                  [class.invalid]="form.get('category')?.invalid && form.get('category')?.touched">
+            <option value="">— Choisir une catégorie —</option>
+            <option *ngFor="let cat of categories" [value]="cat">
+              {{ getCategoryLabel(cat) }}
+            </option>
+          </select>
+          <span class="field-err"
+                *ngIf="form.get('category')?.invalid && form.get('category')?.touched">
+            Catégorie requise.
+          </span>
+        </div>
+
+        <!-- ─── COULEURS ───────────────────────────────────────────────── -->
+        <div class="gm-field">
+          <label class="gm-label">
+            Couleurs disponibles
+            <span class="gm-optional">(optionnel)</span>
+          </label>
+
+          <div class="color-picker-panel">
+            <p class="color-section-lbl">Couleurs prédéfinies</p>
+            <div class="preset-palette">
+              <button *ngFor="let color of presetColors"
+                      type="button"
+                      class="preset-swatch"
+                      [style.background]="color.hex"
+                      [class.selected]="isColorSelected(color.hex)"
+                      [title]="color.name"
+                      (click)="toggleColor(color.hex)">
+                <i class="bi bi-check" *ngIf="isColorSelected(color.hex)"></i>
+              </button>
+            </div>
+
+            <div class="color-divider">
+              <span>ou choisir une couleur personnalisée</span>
+            </div>
+
+            <div class="custom-color-row">
+              <label class="custom-color-wrap"
+                     [title]="'Couleur personnalisée : ' + customPickerColor()">
+                <div class="custom-color-preview" [style.background]="customPickerColor()">
+                  <i class="bi bi-eyedropper"></i>
+                </div>
+                <input type="color"
+                       class="native-color-input"
+                       [value]="customPickerColor()"
+                       (input)="customPickerColor.set($any($event.target).value)">
+              </label>
+              <div class="custom-color-info">
+                <span class="custom-hex-label">{{ customPickerColor() }}</span>
+                <button type="button" class="btn-add-custom" (click)="addCustomColor()">
+                  <i class="bi bi-plus-lg"></i> Ajouter
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="selected-colors-bar" *ngIf="selectedColors().length > 0">
+            <p class="color-section-lbl">
+              Sélectionnées ({{ selectedColors().length }})
+              <span class="color-link-hint" *ngIf="productImages().length > 0">
+                — cliquez sur une image, puis liez-lui une couleur
+              </span>
+            </p>
+            <div class="selected-chips">
+              <div *ngFor="let c of selectedColors()" class="color-chip">
+                <span class="chip-dot" [style.background]="c"></span>
+                <span class="chip-hex">{{ c }}</span>
+                <i class="bi bi-image chip-linked-icon"
+                   *ngIf="isColorLinkedToImage(c)"
+                   title="Une image est liée à cette couleur"></i>
+                <button type="button" class="chip-remove" (click)="removeColor(c)">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="gm-hint" *ngIf="selectedColors().length === 0">
+            Cliquez sur une couleur pour la sélectionner · plusieurs couleurs possibles
+          </p>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Modal footer -->
+    <div class="gm-footer">
+      <button class="gm-btn-cancel" (click)="closeModal()">Annuler</button>
+      <button class="gm-btn-save"
+              (click)="save()"
+              [disabled]="form.invalid || saving()">
+        <span *ngIf="saving()" class="btn-spin"></span>
+        <i class="bi bi-check-lg" *ngIf="!saving()"></i>
+        {{ saving() ? 'Enregistrement...' : (selectedProduit() ? 'Mettre à jour' : 'Créer le produit') }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     CONFIRM DELETE DIALOG
+═══════════════════════════════════════════════════════════════════════════ -->
+<div class="confirm-overlay" *ngIf="showDeleteConfirm()" (click)="cancelDelete()">
+  <div class="confirm-box" (click)="$event.stopPropagation()">
+    <div class="confirm-icon"><i class="bi bi-trash3-fill"></i></div>
+    <h3>Supprimer ce produit ?</h3>
+    <p>Cette action est irréversible. Le produit et toutes ses images seront définitivement supprimés.</p>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" (click)="cancelDelete()">Annuler</button>
+      <button class="confirm-delete" (click)="delete(showDeleteConfirm()!)">
+        <i class="bi bi-trash3"></i> Supprimer
+      </button>
+    </div>
+  </div>
+</div>

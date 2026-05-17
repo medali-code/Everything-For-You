@@ -1,0 +1,266 @@
+<div class="detail-page">
+
+  <!-- ─── Breadcrumb ──────────────────────────────────────────────────────── -->
+  <nav class="breadcrumb-bar" *ngIf="!loading()">
+    <button class="bc-link" (click)="retourCatalogue()">
+      <i class="bi bi-house-fill"></i>
+      <span>Accueil</span>
+    </button>
+    <i class="bi bi-chevron-right bc-sep"></i>
+    <button class="bc-link" (click)="retourCatalogue()">Catalogue</button>
+    <i class="bi bi-chevron-right bc-sep"></i>
+    <span class="bc-current">{{ produit()?.nom }}</span>
+  </nav>
+
+  <!-- ─── Skeleton ────────────────────────────────────────────────────────── -->
+  <div *ngIf="loading()" class="detail-skeleton">
+    <div class="sk-col">
+      <div class="sk sk-main"></div>
+      <div class="sk-row-thumbs">
+        <div class="sk sk-thumb" *ngFor="let i of [1,2,3]"></div>
+      </div>
+    </div>
+    <div class="sk-col sk-info-col">
+      <div class="sk sk-line" style="width:35%;height:11px"></div>
+      <div class="sk sk-line" style="width:78%;height:36px;margin-top:6px"></div>
+      <div class="sk sk-line" style="width:48%;height:28px;margin-top:4px"></div>
+      <div class="sk sk-line" style="width:90%;height:12px;margin-top:12px"></div>
+      <div class="sk sk-line" style="width:70%;height:12px;margin-top:6px"></div>
+      <div class="sk sk-btn" style="margin-top:28px"></div>
+    </div>
+  </div>
+
+  <!-- ─── Main content ────────────────────────────────────────────────────── -->
+  <div *ngIf="!loading() && produit() as p" class="detail-layout">
+
+    <!-- ══ GALLERY ════════════════════════════════════════════════════════════ -->
+    <aside class="gallery-col">
+
+      <!-- Sticker rupture -->
+      <div class="rupture-tape" *ngIf="p.stock === 0">RUPTURE DE STOCK</div>
+
+      <!-- Image principale -->
+      <div class="main-img-frame" [class.out-of-stock]="p.stock === 0">
+        <img *ngIf="currentImage()"
+             [src]="currentImage()"
+             [alt]="p.nom"
+             class="main-img"
+             loading="eager">
+        <div *ngIf="!currentImage()" class="img-empty">
+          <i class="bi bi-image"></i>
+          <span>Aucune image</span>
+        </div>
+
+        <!-- Badge stock faible -->
+        <div class="low-stock-badge" *ngIf="p.stock > 0 && p.stock <= 5">
+          <i class="bi bi-fire"></i> Plus que {{ p.stock }} !
+        </div>
+      </div>
+
+      <!-- Thumbnails -->
+      <div class="thumb-strip" *ngIf="allImages().length > 1">
+        <button *ngFor="let img of allImages()"
+                class="thumb-btn"
+                [class.active]="currentImage() === img"
+                (click)="selectImage(img)">
+          <img [src]="img" [alt]="p.nom" loading="lazy">
+        </button>
+      </div>
+
+      <!-- Couleurs (aperçu rapide) -->
+      <div class="gallery-colors" *ngIf="p.couleurs && p.couleurs.length > 1">
+        <span class="gallery-colors-lbl">{{ p.couleurs.length }} couleur(s)</span>
+        <div class="gallery-dots">
+          <span *ngFor="let c of p.couleurs"
+                class="gdot"
+                [style.background]="c"
+                [class.selected]="selectedColor() === c"
+                (click)="selectColor(c)"
+                [title]="getColorName(c)"></span>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ══ INFO ═══════════════════════════════════════════════════════════════ -->
+    <section class="info-col">
+
+      <!-- Top meta row -->
+      <div class="meta-row">
+        <span class="cat-chip">
+          <i class="bi" [ngClass]="getCategoryIcon(p.category)"></i>
+          {{ getCategoryLabel(p.category) }}
+        </span>
+        <span class="stock-chip" [ngClass]="'sc-' + stockStatus().cls">
+          <i class="bi" [ngClass]="stockStatus().icon"></i>
+          {{ stockStatus().label }}
+        </span>
+      </div>
+
+      <!-- Titre -->
+      <h1 class="product-title">{{ p.nom }}</h1>
+
+      <!-- Prix -->
+      <div class="price-block">
+        <div class="price-main-row">
+          <span class="price-main">{{ p.prix | number:'1.2-2' }}</span>
+          <span class="price-currency">DT</span>
+        </div>
+        <span class="price-sub">TTC · Livraison calculée à la commande</span>
+      </div>
+
+      <div class="hline"></div>
+
+      <!-- ── Couleur selector ──────────────────────────────────────────── -->
+      <div class="option-block" *ngIf="p.couleurs && p.couleurs.length > 0">
+        <div class="option-header">
+          <span class="option-label">Couleur</span>
+          <span class="option-chosen" *ngIf="selectedColor()">
+            <span class="chosen-dot" [style.background]="selectedColor()"></span>
+            {{ getColorName(selectedColor()!) }}
+          </span>
+        </div>
+        <div class="color-swatches">
+          <button *ngFor="let c of p.couleurs"
+                  class="swatch-btn"
+                  [class.selected]="selectedColor() === c"
+                  [class.is-light]="isLight(c)"
+                  [style.background]="c"
+                  [title]="getColorName(c)"
+                  (click)="selectColor(c)">
+            <i class="bi bi-check2" *ngIf="selectedColor() === c"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Quantité ──────────────────────────────────────────────────── -->
+      <div class="option-block">
+        <div class="option-header">
+          <span class="option-label">Quantité</span>
+          <span class="option-chosen">{{ quantity() }} / {{ p.stock }} disponibles</span>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" (click)="decrementQty()" [disabled]="quantity() <= 1">
+            <i class="bi bi-dash"></i>
+          </button>
+          <span class="qty-val">{{ quantity() }}</span>
+          <button class="qty-btn" (click)="incrementQty()" [disabled]="quantity() >= p.stock">
+            <i class="bi bi-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="hline"></div>
+
+      <!-- ── CTA ──────────────────────────────────────────────────────── -->
+      <div class="cta-block">
+        <button class="btn-cart"
+                [class.btn-sold]="p.stock === 0"
+                [disabled]="p.stock === 0"
+                (click)="ajouterAuPanier()">
+          <span class="btn-cart-inner">
+            <i class="bi" [ngClass]="p.stock === 0 ? 'bi-x-circle' : 'bi-cart-plus'"></i>
+            {{ p.stock === 0 ? 'Rupture de stock' : 'Ajouter au panier' }}
+          </span>
+        </button>
+
+        <!-- Feedback toast -->
+        <div class="added-toast" [class.visible]="addedMsg()">
+          <i class="bi bi-check-circle-fill"></i>
+          {{ quantity() > 1 ? quantity() + ' articles ajoutés au panier !' : 'Ajouté au panier !' }}
+        </div>
+      </div>
+
+      <!-- ── Trust badges ──────────────────────────────────────────────── -->
+      <div class="trust-row">
+        <div class="trust-item">
+          <div class="trust-icon"><i class="bi bi-truck"></i></div>
+          <span>Livraison rapide</span>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><i class="bi bi-arrow-return-left"></i></div>
+          <span>Retours 30 jours</span>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><i class="bi bi-shield-check"></i></div>
+          <span>Paiement sécurisé</span>
+        </div>
+      </div>
+
+      <div class="hline"></div>
+
+      <!-- ── Tabs ──────────────────────────────────────────────────────── -->
+      <div class="tabs-block">
+        <div class="tabs-nav">
+          <button class="tab-btn"
+                  [class.active]="activeTab() === 'description'"
+                  (click)="activeTab.set('description')">
+            Description
+          </button>
+          <button class="tab-btn"
+                  [class.active]="activeTab() === 'details'"
+                  (click)="activeTab.set('details')">
+            Informations
+          </button>
+        </div>
+
+        <!-- Description tab -->
+        <div class="tab-pane" *ngIf="activeTab() === 'description'">
+          <p class="desc-text" *ngIf="p.description && p.description.trim().length > 0">
+            {{ p.description }}
+          </p>
+          <div class="desc-empty" *ngIf="!p.description || p.description.trim().length === 0">
+            <i class="bi bi-file-earmark-text"></i>
+            <span>Aucune description disponible pour ce produit.</span>
+          </div>
+        </div>
+
+        <!-- Détails tab -->
+        <div class="tab-pane" *ngIf="activeTab() === 'details'">
+          <table class="info-table">
+            <tbody>
+              <tr>
+                <td class="info-key">Référence</td>
+                <td class="info-val"><code>{{ p._id || p.id }}</code></td>
+              </tr>
+              <tr>
+                <td class="info-key">Catégorie</td>
+                <td class="info-val">{{ getCategoryLabel(p.category) }}</td>
+              </tr>
+              <tr>
+                <td class="info-key">Stock</td>
+                <td class="info-val">
+                  <span class="tbl-stock" [ngClass]="'sc-' + stockStatus().cls">
+                    {{ p.stock }} unité(s)
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="p.couleurs && p.couleurs.length > 0">
+                <td class="info-key">Couleurs</td>
+                <td class="info-val">
+                  <div class="tbl-colors">
+                    <span *ngFor="let c of p.couleurs"
+                          class="tbl-dot"
+                          [style.background]="c"
+                          [title]="getColorName(c)"></span>
+                    <span class="tbl-count">{{ p.couleurs.length }} variante(s)</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ─── Back ─────────────────────────────────────────────────────────────── -->
+  <div class="back-bar" *ngIf="!loading()">
+    <button class="btn-back" (click)="retourCatalogue()">
+      <i class="bi bi-arrow-left"></i>
+      Retour au catalogue
+    </button>
+  </div>
+
+</div>

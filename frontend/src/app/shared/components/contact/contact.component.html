@@ -1,0 +1,234 @@
+<app-navbaar></app-navbaar>
+
+<!-- ══════════════════════════ HERO ══════════════════════════ -->
+<section class="hero">
+  <div class="hero-noise" aria-hidden="true"></div>
+  <div class="hero-bg-text" aria-hidden="true">Contact</div>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      <span>Everything For You</span>
+      <span class="eyebrow-dot"></span>
+      <span>Tunisie</span>
+    </span>
+    <h1 class="hero-title">Parlons<br><em>ensemble</em></h1>
+    <p class="hero-sub">
+      Une question, une commande, un projet —
+      notre équipe vous répond sous 24h.
+    </p>
+  </div>
+
+  <aside class="hero-deco" aria-hidden="true">
+    <div class="hero-deco-line"></div>
+    <span class="hero-deco-label">Écrivez-nous</span>
+    <div class="hero-deco-line"></div>
+  </aside>
+
+  <div class="hero-scroll-hint" aria-hidden="true">
+    <span class="scroll-line"></span>
+    <span class="scroll-text">Défiler</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════ BODY ══════════════════════════ -->
+<div class="contact-body">
+
+  <!-- ─── LEFT : infos ─── -->
+  <aside class="info-col">
+    <p class="info-header-tag"><span class="section-num">01</span>Coordonnées</p>
+
+    <div class="info-cards">
+      <article class="info-card" *ngFor="let info of contactInfos">
+        <span class="info-icon" aria-hidden="true">{{ info.icon }}</span>
+        <div class="info-text">
+          <p class="info-label">{{ info.label }}</p>
+          <p class="info-value">{{ info.value }}</p>
+          <p class="info-sub" *ngIf="info.sub">{{ info.sub }}</p>
+        </div>
+      </article>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Horaires -->
+    <div class="hours-block">
+      <h3 class="hours-title">
+        <span class="section-num">02</span>Horaires d'ouverture
+      </h3>
+      <dl class="hours-grid">
+        <dt>Lundi – Vendredi</dt>   <dd>9h00 – 18h00</dd>
+        <dt>Samedi</dt>             <dd>10h00 – 16h00</dd>
+        <dt>Dimanche</dt>           <dd class="closed">Fermé</dd>
+      </dl>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Réseaux sociaux -->
+    <nav class="socials-block" aria-label="Réseaux sociaux">
+      <h3 class="social-title">
+        <span class="section-num">03</span>Nous suivre
+      </h3>
+      <ul class="social-list" role="list">
+        <li *ngFor="let s of socials">
+          <a class="social-item" href="#" rel="noopener noreferrer">
+            <span class="social-badge" aria-hidden="true">{{ s.icon }}</span>
+            <span class="social-text">
+              <span class="social-name">{{ s.name }}</span>
+              <span class="social-handle">{{ s.handle }}</span>
+            </span>
+            <span class="social-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ─── RIGHT : formulaire ─── -->
+  <main class="form-col">
+
+    <!-- ── SUCCÈS ── -->
+    <div class="success-state" *ngIf="submitted" role="status" aria-live="polite">
+      <div class="success-ring">
+        <span class="success-icon" aria-hidden="true">✦</span>
+      </div>
+      <h2>Message envoyé</h2>
+      <p>Merci <strong>{{ formData.nom }}</strong>. Nous avons bien reçu votre message et vous répondrons dans les 24h.</p>
+      <button class="btn-reset" type="button" (click)="resetForm()">
+        Envoyer un autre message
+      </button>
+    </div>
+
+    <!-- ── FORMULAIRE ── -->
+    <ng-container *ngIf="!submitted">
+      <header class="form-header">
+        <span class="form-tag"><span class="section-num">04</span>Nous écrire</span>
+        <h2 class="form-title">Votre <em>message</em></h2>
+      </header>
+
+      <form class="contact-form" (ngSubmit)="onSubmit()" #f="ngForm" novalidate>
+
+        <!-- Nom + Email -->
+        <div class="fields-row">
+          <div class="field">
+            <label for="nom">Nom complet <span class="required" aria-label="obligatoire">*</span></label>
+            <input
+              id="nom" type="text" name="nom"
+              [(ngModel)]="formData.nom"
+              placeholder="Ex : Amira Bensalem"
+              autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="email">Adresse e-mail <span class="required" aria-label="obligatoire">*</span></label>
+            <input
+              id="email" type="email" name="email"
+              [(ngModel)]="formData.email"
+              placeholder="votre@email.com"
+              autocomplete="email" required />
+          </div>
+        </div>
+
+        <!-- Sujet -->
+        <div class="field">
+          <label for="sujet">Sujet</label>
+          <div class="select-wrap">
+            <select id="sujet" name="sujet" [(ngModel)]="formData.sujet">
+              <option value="">— Choisir un sujet —</option>
+              <option *ngFor="let s of sujets" [value]="s">{{ s }}</option>
+            </select>
+            <span class="select-icon" aria-hidden="true">⌄</span>
+          </div>
+        </div>
+
+        <!-- Note ★ -->
+        <fieldset class="field rating-fieldset">
+          <legend>Votre note <span class="required" aria-label="obligatoire">*</span></legend>
+          <div class="star-row" role="group" aria-label="Sélectionner une note">
+            <button
+              *ngFor="let star of [1,2,3,4,5]"
+              type="button"
+              class="star-btn"
+              [class.active]="starState(star) === 'full'"
+              (click)="setRating(star)"
+              (mouseenter)="setHovered(star)"
+              (mouseleave)="clearHovered()"
+              [attr.aria-label]="star + ' étoile(s)'"
+              [attr.aria-pressed]="star <= rating">
+              ★
+            </button>
+            <span class="rating-label" *ngIf="rating > 0" aria-live="polite">
+              {{ ['','Mauvais','Passable','Bien','Très bien','Excellent'][rating] }}
+            </span>
+          </div>
+        </fieldset>
+
+        <!-- Message -->
+        <div class="field">
+          <label for="message">Message <span class="required" aria-label="obligatoire">*</span></label>
+          <textarea
+            id="message" name="message"
+            [(ngModel)]="formData.message"
+            placeholder="Décrivez votre demande…"
+            rows="6" required></textarea>
+        </div>
+
+        <!-- Erreur -->
+        <div class="error-msg" *ngIf="error" role="alert">
+          <span class="error-icon" aria-hidden="true">✕</span>
+          {{ error }}
+        </div>
+
+        <!-- Footer -->
+        <footer class="form-footer">
+          <p class="form-note">* Champs obligatoires</p>
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="loading"
+            [attr.aria-busy]="loading">
+            <span class="btn-inner" *ngIf="!loading">
+              <span class="btn-text">Envoyer le message</span>
+              <span class="btn-arrow-wrap" aria-hidden="true">
+                <span class="btn-arrow">→</span>
+              </span>
+            </span>
+            <span class="spinner" *ngIf="loading" aria-label="Envoi en cours…"></span>
+          </button>
+        </footer>
+
+      </form>
+    </ng-container>
+  </main>
+
+</div>
+
+<!-- ══════════════════════════ MAP ══════════════════════════ -->
+<section class="map-section" aria-label="Notre emplacement">
+  <div class="map-address-bar">
+    <div class="address-pill">
+      <span class="map-pin-icon" aria-hidden="true">◎</span>
+      <span>12 Rue de la Mode, Tunis 1002, Tunisie</span>
+    </div>
+    <a
+      class="map-link-btn"
+      href="https://maps.google.com/?q=Tunis+Tunisia"
+      target="_blank"
+      rel="noopener noreferrer">
+      Ouvrir dans Maps →
+    </a>
+  </div>
+
+  <div class="map-wrapper">
+    <iframe
+      class="google-map"
+      src="https://maps.google.com/maps?q=Tunis,+Tunisia&output=embed"
+      title="Notre adresse sur Google Maps"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      allowfullscreen>
+    </iframe>
+  </div>
+</section>
+
+<app-footer></app-footer>

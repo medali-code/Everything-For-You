@@ -1,0 +1,100 @@
+<div class="fade-in">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">Dashboard Administrateur</h4>
+      <p class="text-muted small mb-0">Vue d'ensemble de la plateforme</p>
+    </div>
+    <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">
+      <i class="bi bi-shield-check me-1"></i>Admin
+    </span>
+  </div>
+
+  <!-- ── Erreur ───────────────────────────────────────────────────────────── -->
+  @if (erreur()) {
+    <div class="alert alert-danger small py-2 rounded-3">
+      <i class="bi bi-exclamation-triangle me-1"></i>{{ erreur() }}
+    </div>
+  }
+
+  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary"></div>
+      <p class="mt-2 text-muted small">Chargement des statistiques...</p>
+    </div>
+  }
+
+  <!-- ── Stat Cards ───────────────────────────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="row g-3 mb-4">
+
+      <!-- Utilisateurs -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100 stat-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-primary-subtle rounded-3 p-3">
+                <i class="bi bi-people-fill text-primary fs-4"></i>
+              </div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill">Utilisateurs</span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ stats().users }}</h3>
+            <p class="text-muted small mb-0">Comptes enregistrés</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produits -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100 stat-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-success-subtle rounded-3 p-3">
+                <i class="bi bi-box-seam-fill text-success fs-4"></i>
+              </div>
+              <span class="badge bg-success-subtle text-success rounded-pill">Produits</span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ stats().produits }}</h3>
+            <p class="text-muted small mb-0">Produits en catalogue</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Commandes -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100 stat-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-warning-subtle rounded-3 p-3">
+                <i class="bi bi-bag-check-fill text-warning fs-4"></i>
+              </div>
+              <span class="badge bg-warning-subtle text-warning rounded-pill">Commandes</span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ stats().commandes }}</h3>
+            <p class="text-muted small mb-0">Commandes totales</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Réclamations ✅ compteur réel -->
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm rounded-4 h-100 stat-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="stat-icon bg-danger-subtle rounded-3 p-3">
+                <i class="bi bi-chat-left-dots-fill text-danger fs-4"></i>
+              </div>
+              <span class="badge bg-danger-subtle text-danger rounded-pill">Réclamations</span>
+            </div>
+            <h3 class="fw-bold mb-0">{{ stats().reclamations }}</h3>
+            <p class="text-muted small mb-0">À traiter</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

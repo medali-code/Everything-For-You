@@ -1,0 +1,329 @@
+<!-- ═══════════════════════════════════════════════════════════
+     Mes Réclamations — Angular 18 + NLP Sentiment
+═══════════════════════════════════════════════════════════ -->
+<div class="rec-page px-3 px-md-4 fade-in">
+
+  <!-- ══ Alertes ═══════════════════════════════════════════════ -->
+  @if (successMsg()) {
+    <div role="alert" aria-live="polite" class="rec-alert rec-alert--success fade-alert">
+      <i class="bi bi-check-circle-fill rec-alert__icon" aria-hidden="true"></i>
+      <span class="rec-alert__msg">{{ successMsg() }}</span>
+      <button type="button" class="rec-alert__close" aria-label="Fermer" (click)="successMsg.set('')">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+  }
+
+  @if (errorMsg()) {
+    <div role="alert" aria-live="assertive" class="rec-alert rec-alert--error fade-alert">
+      <i class="bi bi-exclamation-triangle-fill rec-alert__icon" aria-hidden="true"></i>
+      <span class="rec-alert__msg">{{ errorMsg() }}</span>
+      <button type="button" class="rec-alert__close" aria-label="Fermer" (click)="errorMsg.set('')">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+  }
+
+  <!-- ══ Hero ═══════════════════════════════════════════════════ -->
+  <header class="rec-hero" aria-label="Réclamations — résumé">
+    <div class="rec-hero__text">
+      <h1 class="rec-title">Mes réclamations <em>· Historique</em></h1>
+      <p class="rec-subtitle">Suivez et gérez toutes vos réclamations</p>
+    </div>
+    <div class="rec-hero__deco" aria-hidden="true">
+      <div class="cube-wrap"><div class="cube-inner">
+        <span class="cf front"></span><span class="cf back"></span>
+        <span class="cf right"></span><span class="cf left"></span>
+        <span class="cf top"></span><span class="cf bottom"></span>
+      </div></div>
+    </div>
+  </header>
+
+  <!-- ══ Statistiques ═══════════════════════════════════════════ -->
+  <div class="stats-grid" aria-label="Statistiques de vos réclamations">
+    <div class="stat-card">
+      <div class="stat-icon" aria-hidden="true">📊</div>
+      <div class="stat-value">{{ stats().total }}</div>
+      <div class="stat-label">Total réclamations</div>
+      <div class="stat-sub" aria-hidden="true">Toutes confondues</div>
+    </div>
+    <div class="stat-card stat-warning">
+      <div class="stat-icon" aria-hidden="true">⏳</div>
+      <div class="stat-value">{{ stats().attente }}</div>
+      <div class="stat-label">En attente</div>
+      <div class="stat-sub" aria-hidden="true">À traiter</div>
+    </div>
+    <div class="stat-card stat-info">
+      <div class="stat-icon" aria-hidden="true">🔄</div>
+      <div class="stat-value">{{ stats().enCours }}</div>
+      <div class="stat-label">En cours</div>
+      <div class="stat-sub" aria-hidden="true">En traitement</div>
+    </div>
+    <div class="stat-card stat-success">
+      <div class="stat-icon" aria-hidden="true">✅</div>
+      <div class="stat-value">{{ stats().resolues }}</div>
+      <div class="stat-label">Résolues</div>
+      <div class="stat-sub" aria-hidden="true">Clôturées</div>
+    </div>
+  </div>
+
+  <!-- ══ Contenu principal ══════════════════════════════════════ -->
+  <div class="rec-layout">
+
+    <!-- ── Formulaire ─────────────────────────────────────────── -->
+    <section class="rec-card" aria-labelledby="form-heading">
+      <div class="rec-card-header">
+        <div class="rec-card-icon" aria-hidden="true"><i class="bi bi-plus-circle-fill"></i></div>
+        <h2 id="form-heading" class="rec-card-title">Nouvelle réclamation</h2>
+      </div>
+
+      <div class="rec-tabs" role="tablist" aria-label="Type de réclamation">
+        <button type="button" role="tab" class="rec-tab"
+          [class.active]="formTab() === 'generale'"
+          [attr.aria-selected]="formTab() === 'generale'"
+          (click)="setFormTab('generale')">
+          <i class="bi bi-chat-text" aria-hidden="true"></i> Générale
+        </button>
+        <button type="button" role="tab" class="rec-tab"
+          [class.active]="formTab() === 'produit'"
+          [attr.aria-selected]="formTab() === 'produit'"
+          (click)="setFormTab('produit')">
+          <i class="bi bi-box-seam" aria-hidden="true"></i> Produit
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+        <!-- Sélecteur produit -->
+        @if (isProduitForm()) {
+          <div class="field-group">
+            <label for="produit-select" class="field-label">
+              Produit <span aria-label="requis">*</span>
+            </label>
+            @if (loadingProduits()) {
+              <div class="rec-select-loading" role="status">
+                <span class="spinner-xs" aria-hidden="true"></span>
+                <span>Chargement des produits…</span>
+              </div>
+            } @else if (mesProduits().length === 0) {
+              <div class="rec-no-produit" role="status">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                <span>Aucun produit disponible.</span>
+              </div>
+            } @else {
+              <select id="produit-select" class="rec-select"
+                formControlName="produitId"
+                [class.is-invalid]="isFieldInvalid('produitId')"
+                aria-required="true"
+                [attr.aria-invalid]="isFieldInvalid('produitId')"
+                aria-describedby="produit-error">
+                <option value="">— Sélectionner un produit —</option>
+                @for (p of mesProduits(); track p.id) {
+                  <option [value]="p.id">{{ p.nom }}</option>
+                }
+              </select>
+              @if (isFieldInvalid('produitId')) {
+                <p id="produit-error" class="field-error" role="alert">
+                  Veuillez sélectionner un produit.
+                </p>
+              }
+            }
+          </div>
+        }
+
+        <!-- Description + NLP sentiment ────────────────────────── -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="description-area" class="field-label">
+              Description <span aria-label="requis">*</span>
+            </label>
+
+            <!-- ✅ Indicateur NLP : spinner ou badge sentiment -->
+            <div class="nlp-indicator" aria-live="polite" aria-atomic="true">
+              @if (analyzingNlp()) {
+                <span class="nlp-analyzing">
+                  <span class="nlp-dot nlp-dot--pulse"></span>
+                  <span class="nlp-analyzing-text">Analyse IA…</span>
+                </span>
+              } @else if (sentimentConfig()) {
+                <span class="nlp-badge nlp-badge--{{ sentimentConfig()!.cls }}"
+                      [title]="'Score : ' + sentiment()!.score">
+                  {{ sentimentConfig()!.icon }}
+                  {{ sentimentConfig()!.label }}
+                </span>
+              } @else if (!nlpUnavailable() && descriptionCharCount() > 0 && descriptionCharCount() < 10) {
+                <span class="nlp-hint">Encore {{ 10 - descriptionCharCount() }} car. pour l'analyse</span>
+              }
+            </div>
+          </div>
+
+          <div class="textarea-wrap" [class.textarea-wrap--{{ sentimentConfig()?.cls }}]="!!sentimentConfig()">
+            <textarea
+              id="description-area"
+              class="rec-textarea"
+              formControlName="description"
+              rows="5"
+              placeholder="Décrivez votre problème en détail (min. 10 caractères)…"
+              [class.is-invalid]="isFieldInvalid('description')"
+              aria-required="true"
+              [attr.aria-invalid]="isFieldInvalid('description')"
+              aria-describedby="desc-hint desc-error"
+              (input)="onDescriptionInput($event)">
+            </textarea>
+
+            <!-- ✅ Barre de sentiment en bas du textarea -->
+            @if (sentimentConfig()) {
+              <div class="sentiment-bar sentiment-bar--{{ sentimentConfig()!.cls }}"
+                   aria-hidden="true">
+              </div>
+            }
+          </div>
+
+          <div class="field-footer">
+            <span id="desc-error" role="alert" aria-live="polite">
+              @if (isFieldInvalid('description')) {
+                <span class="field-error">
+                  @if (form.get('description')?.errors?.['required'])   { La description est obligatoire. }
+                  @else if (form.get('description')?.errors?.['minlength']) { Minimum 10 caractères requis. }
+                  @else if (form.get('description')?.errors?.['maxlength']) { Maximum 1 000 caractères autorisés. }
+                </span>
+              }
+            </span>
+            <span id="desc-hint" class="char-count"
+                  [class.char-count--warn]="descriptionCharCount() > 950">
+              {{ descriptionCharCount() }}/1000
+            </span>
+          </div>
+        </div>
+
+        <!-- ✅ Conseil IA affiché si sentiment négatif détecté ─── -->
+        @if (sentiment()?.label === 'negatif') {
+          <div class="nlp-tip nlp-tip--negatif" role="note" aria-live="polite">
+            <div class="nlp-tip__icon">💡</div>
+            <div class="nlp-tip__text">
+              <strong>Conseil IA</strong> — Votre description semble exprimer de la frustration.
+              Essayez de rester factuel pour une prise en charge plus rapide.
+            </div>
+          </div>
+        }
+
+        <!-- ✅ Encouragement si sentiment positif ─────────────── -->
+        @if (sentiment()?.label === 'positif') {
+          <div class="nlp-tip nlp-tip--positif" role="note" aria-live="polite">
+            <div class="nlp-tip__icon">✨</div>
+            <div class="nlp-tip__text">
+              <strong>Bien formulé !</strong> — Votre description est claire et constructive.
+            </div>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="rec-btn-reset" (click)="resetForm()">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Réinitialiser
+          </button>
+          <button type="submit" class="rec-btn-submit"
+            [disabled]="saving() || form.invalid"
+            [attr.aria-busy]="saving()">
+            @if (saving()) {
+              <span class="spinner-xs" aria-hidden="true"></span><span>Envoi en cours…</span>
+            } @else {
+              <i class="bi bi-send-fill" aria-hidden="true"></i><span>Envoyer</span>
+            }
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ── Liste ───────────────────────────────────────────────── -->
+    <section class="rec-card rec-card--list" aria-labelledby="list-heading">
+      <div class="rec-card-header rec-card-header--list">
+        <h2 id="list-heading" class="rec-card-title">Historique</h2>
+        <div class="rec-tabs rec-tabs--compact" role="tablist" aria-label="Filtrer l'historique">
+          <button type="button" role="tab" class="rec-tab"
+            [class.active]="listTab() === 'generale'"
+            [attr.aria-selected]="listTab() === 'generale'"
+            (click)="setListTab('generale')">
+            Générales <span class="rec-tab-count">{{ generales().length }}</span>
+          </button>
+          <button type="button" role="tab" class="rec-tab"
+            [class.active]="listTab() === 'produit'"
+            [attr.aria-selected]="listTab() === 'produit'"
+            (click)="setListTab('produit')">
+            Produits <span class="rec-tab-count">{{ produitRecs().length }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rec-card-body">
+        @if (loading()) {
+          <div class="rec-state" role="status">
+            <div class="spinner-lg" aria-hidden="true"></div>
+            <p class="rec-state__msg">Chargement des réclamations…</p>
+          </div>
+        } @else if (listeActive().length === 0) {
+          <div class="rec-state" role="status">
+            <div class="rec-empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
+            <p class="rec-state__msg">
+              Aucune réclamation {{ emptyListLabel() }} pour le moment.
+            </p>
+          </div>
+        } @else {
+          <div class="rec-list-container">
+            @for (r of listeActive(); track getFullId(r)) {
+              @let itemCfg = r | statutConfig;
+              <div class="rec-item" role="article">
+                <div class="rec-item__content" (click)="showDetail(r)">
+                  <div class="rec-item__badge" aria-hidden="true">
+                    <i class="bi {{ itemCfg.icon }}"></i>
+                  </div>
+                  <div class="rec-item__info">
+                    <div class="rec-item__header">
+                      <span class="rec-ref"
+                            [attr.aria-label]="'Référence ' + getId(r)">
+                        #{{ getId(r) }}
+                      </span>
+                      @if (r.produit) {
+                        <span class="rec-produit-tag">
+                          <i class="bi bi-box-seam" aria-hidden="true"></i>
+                          {{ r.produit.nom }}
+                        </span>
+                      }
+                    </div>
+                    <p class="rec-description">
+                      {{ r.description | slice:0:100 }}{{ r.description.length > 100 ? '…' : '' }}
+                    </p>
+                    @if (getDate(r)) {
+                      <time class="rec-date" [attr.datetime]="getDate(r)">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                        {{ getDate(r) | date:'dd/MM/yyyy à HH:mm' }}
+                      </time>
+                    }
+                  </div>
+                </div>
+                <div class="rec-item__actions">
+                  <span class="rec-badge rec-badge--{{ itemCfg.color }}"
+                        [attr.aria-label]="'Statut : ' + itemCfg.label">
+                    {{ itemCfg.label }}
+                  </span>
+                  @if (canDelete(r)) {
+                    <button type="button" class="rec-delete-btn"
+                      [attr.aria-label]="'Supprimer la réclamation #' + getId(r)"
+                      [disabled]="isDeleting(r)"
+                      (click)="confirmDelete(r)">
+                      @if (isDeleting(r)) {
+                        <span class="spinner-xs" aria-hidden="true"></span>
+                      } @else {
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

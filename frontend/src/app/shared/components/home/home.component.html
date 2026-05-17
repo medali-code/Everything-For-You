@@ -1,0 +1,352 @@
+@if (isLoggedIn()) {
+  <app-navbar></app-navbar>
+} @else {
+  <app-navbaar></app-navbaar>
+}
+
+<div class="home-container">
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero-section">
+    <div class="hero-slides">
+      @for (slide of heroSlides; track $index) {
+        <div
+          class="hero-slide"
+          [class.active]="$index === currentSlide"
+          [style.background-image]="'url(' + slide.image + ')'"
+        >
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <span class="hero-eyebrow">{{ slide.subtitle }}</span>
+            <h1 class="hero-title">{{ slide.title }}</h1>
+            <p class="hero-description">{{ slide.description }}</p>
+            <div class="hero-actions">
+              @if (isLoggedIn()) {
+                <button class="btn btn-primary" routerLink="/app/client/catalogue">Découvrir</button>
+              } @else {
+                <button class="btn btn-primary" routerLink="/auth/login">Découvrir</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Slide indicators -->
+    <div class="hero-nav">
+      <div class="hero-indicators">
+        @for (slide of heroSlides; track $index) {
+          <button
+            class="indicator"
+            [class.active]="$index === currentSlide"
+            (click)="goToSlide($index)"
+          ><span></span></button>
+        }
+      </div>
+      <div class="hero-counter">
+        <span class="current-num">0{{ currentSlide + 1 }}</span>
+        <span class="divider">/</span>
+        <span class="total-num">0{{ heroSlides.length }}</span>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-track">
+        <div class="scroll-thumb"></div>
+      </div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ===== MARQUEE STRIP ===== -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span>Nouvelle Collection</span><span class="dot">✦</span>
+      <span>Livraison Gratuite +50€</span><span class="dot">✦</span>
+      <span>Printemps / Été 2026</span><span class="dot">✦</span>
+      <span>Retours 30 Jours</span><span class="dot">✦</span>
+      <span>Nouvelle Collection</span><span class="dot">✦</span>
+      <span>Livraison Gratuite +50€</span><span class="dot">✦</span>
+      <span>Printemps / Été 2026</span><span class="dot">✦</span>
+      <span>Retours 30 Jours</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <!-- ===== FEATURES BAR ===== -->
+  <section class="features-bar">
+    <div class="container">
+      <div class="features-grid">
+        @for (feature of features; track feature.icon) {
+          <div class="feature-item">
+            <div class="feature-icon">
+              @if (feature.icon === 'truck') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="11" x="1" y="3" rx="2"/><path d="M17 8h4l2 5v4a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><path d="M9 18h4"/><circle cx="17" cy="18" r="2"/></svg>
+              }
+              @if (feature.icon === 'refresh') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+              }
+              @if (feature.icon === 'shield') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              }
+              @if (feature.icon === 'headphones') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+              }
+            </div>
+            <div class="feature-text">
+              <h4>{{ feature.title }}</h4>
+              <p>{{ feature.description }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORIES SECTION ===== -->
+  <section class="categories-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">— Collections</span>
+        <div class="section-title-row">
+          <h2 class="section-title">Parcourir par <em>Catégorie</em></h2>
+        </div>
+      </div>
+
+      @if (loadingCategories) {
+        <!-- ← 10 skeletons pour correspondre aux 10 catégories -->
+        <div class="categories-grid">
+          @for (s of [1,2,3,4,5,6,7,8,9,10]; track s) {
+            <div class="category-card skeleton-card"></div>
+          }
+        </div>
+      } @else {
+        <div class="categories-grid">
+          @for (category of categories; track category.id) {
+            <div class="category-card" [class.featured]="$index === 0">
+              <div class="category-image" [style.background-image]="'url(' + category.image + ')'">
+                <div class="category-overlay"></div>
+                <div class="category-content">
+                  <div>
+                    <h3>{{ category.name }}</h3>
+                    <span>{{ category.productCount }} produits</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ===== FEATURED PRODUCTS ===== -->
+  <section class="products-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">— Tendances</span>
+        <div class="section-title-row">
+          <h2 class="section-title">Produits <em>Populaires</em></h2>
+        </div>
+      </div>
+
+      @if (loadingFeatured) {
+        <div class="products-grid">
+          @for (s of [1,2,3,4,5,6,7,8]; track s) {
+            <div class="product-card skeleton-card"></div>
+          }
+        </div>
+      } @else {
+        <div class="products-grid">
+          @for (product of featuredProducts; track product.id) {
+            <div class="product-card">
+              <div class="product-image-wrap">
+                <img [src]="product.image" [alt]="product.name" loading="lazy"
+                     onerror="this.src='https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500&q=80'">
+                <div class="product-badges">
+                  @if (product.isNew) {
+                    <span class="badge badge-new">New</span>
+                  }
+                  @if (product.isSale) {
+                    <span class="badge badge-sale">-{{ getDiscountPercentage(product) }}%</span>
+                  }
+                </div>
+              </div>
+              <div class="product-info">
+                <span class="product-cat">{{ product.category }}</span>
+                <h3 class="product-name">{{ product.name }}</h3>
+                <div class="product-price">
+                  <span class="price-current">{{ product.price | currency:'EUR':'symbol':'1.2-2':'fr' }}</span>
+                  @if (product.originalPrice) {
+                    <span class="price-original">{{ product.originalPrice | currency:'EUR':'symbol':'1.2-2':'fr' }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ===== PROMO SPLIT BANNER ===== -->
+  <section class="promo-section">
+    <div class="promo-left">
+      <div class="promo-text">
+        <span class="promo-eyebrow">Offre Limitée</span>
+        <h2>Jusqu'à<br><strong>50% Off</strong></h2>
+        <p>Sur une sélection exclusive d'articles de la nouvelle collection</p>
+        @if (isLoggedIn()) {
+          <button class="btn btn-primary" routerLink="/app/client/catalogue">Profiter de l'Offre</button>
+        } @else {
+          <button class="btn btn-primary" routerLink="/auth/login">Profiter de l'Offre</button>
+        }
+      </div>
+    </div>
+    <div class="promo-right" style="background-image: url('https://images.unsplash.com/photo-1445205170230-053b83016050?w=1200&q=80')">
+      <div class="promo-right-overlay"></div>
+    </div>
+  </section>
+
+  <!-- ===== NEW ARRIVALS ===== -->
+  <section class="arrivals-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">— Fraîchement Arrivés</span>
+        <div class="section-title-row">
+          <h2 class="section-title">Nouvelles <em>Tendances</em></h2>
+        </div>
+      </div>
+
+      @if (loadingArrivals) {
+        <div class="arrivals-layout">
+          <div class="arrival-main skeleton-card"></div>
+          <div class="arrivals-secondary">
+            @for (s of [1,2,3]; track s) {
+              <div class="arrival-secondary-card skeleton-card"></div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="arrivals-layout">
+          @if (newArrivals[0]) {
+            <div class="arrival-main">
+              <div class="arrival-img" [style.background-image]="'url(' + newArrivals[0].image + ')'">
+                <div class="arrival-overlay"></div>
+                <div class="arrival-info">
+                  <span class="badge badge-new">Nouveau</span>
+                  <h3>{{ newArrivals[0].name }}</h3>
+                  <p class="arrival-price">{{ newArrivals[0].price | currency:'EUR':'symbol':'1.2-2':'fr' }}</p>
+                  @if (isLoggedIn()) {
+                    <button class="btn btn-light-outline" routerLink="/app/client/catalogue">Découvrir</button>
+                  } @else {
+                    <button class="btn btn-light-outline" routerLink="/auth/login">Découvrir</button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+          <div class="arrivals-secondary">
+            @for (product of newArrivals.slice(1); track product.id) {
+              <div class="arrival-secondary-card">
+                <div class="arrival-img" [style.background-image]="'url(' + product.image + ')'">
+                  <div class="arrival-overlay"></div>
+                  <div class="arrival-info">
+                    <span class="badge badge-new">Nouveau</span>
+                    <h3>{{ product.name }}</h3>
+                    <p class="arrival-price">{{ product.price | currency:'EUR':'symbol':'1.2-2':'fr' }}</p>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="section-header center">
+      <span class="section-label">— Témoignages</span>
+      <h2 class="section-title">Ce que disent nos <em>Clients</em></h2>
+    </div>
+
+    @if (testimonials.length === 0) {
+      <p style="text-align:center; color:#9e9087; padding: 2rem 0;">
+        Aucun avis pour le moment.
+      </p>
+    } @else {
+      <div class="testimonials-grid">
+        @for (testimonial of testimonials; track testimonial._id) {
+          <div class="testimonial-card">
+            <div class="quote-mark">"</div>
+            <p class="testimonial-text">{{ testimonial.message }}</p>
+            <div class="testimonial-stars">
+              @for (star of stars; track star) {
+                <svg
+                  width="14" height="14" viewBox="0 0 24 24"
+                  [attr.fill]="star <= testimonial.rating ? '#c9a96e' : '#e0d9ce'">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              }
+            </div>
+            <div class="testimonial-author">
+              <div class="testimonial-avatar">
+                {{ testimonial.nom ? testimonial.nom.charAt(0).toUpperCase() : testimonial.email.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <strong>{{ testimonial.nom || testimonial.email }}</strong>
+                <span>{{ testimonial.source === 'client' ? 'Client vérifié' : 'Visiteur' }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+  <!-- ===== BRANDS ===== -->
+  <div class="brands-bar">
+    <div class="brands-track">
+      @for (brand of brands; track brand.name) {
+        <span class="brand-name">{{ brand.logo }}</span>
+      }
+      @for (brand of brands; track brand.name) {
+        <span class="brand-name">{{ brand.logo }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- ===== NEWSLETTER ===== -->
+  <section class="newsletter-section">
+    <div class="container">
+      <div class="newsletter-inner">
+        <div class="newsletter-left">
+          <span class="section-label" style="color: #c9a84c">— Newsletter</span>
+          <h2>Restez <em>Informé</em></h2>
+          <p>Inscrivez-vous et recevez <strong>-10%</strong> sur votre première commande, plus nos offres exclusives en avant-première.</p>
+        </div>
+        <div class="newsletter-right">
+          <div class="newsletter-form">
+            <input
+              type="email"
+              [(ngModel)]="email"
+              name="email"
+              placeholder="Votre adresse email"
+            >
+            @if (isLoggedIn()) {
+              <button type="button" class="btn btn-gold">S'inscrire</button>
+            } @else {
+              <button type="button" routerLink="/auth/register" class="btn btn-gold">S'inscrire</button>
+            }
+          </div>
+          <p class="newsletter-note">En vous inscrivant, vous acceptez notre politique de confidentialité. Désinscription possible à tout moment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<app-footer></app-footer>

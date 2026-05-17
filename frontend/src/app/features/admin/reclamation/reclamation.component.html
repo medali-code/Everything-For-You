@@ -1,0 +1,405 @@
+<div class="ar-page fade-in">
+
+  <!-- ── En-tête ──────────────────────────────────────── -->
+  <div class="ar-header mb-4">
+    <div>
+      <h4 class="ar-title mb-1">Gestion des Réclamations</h4>
+      <p class="text-muted small mb-0">Supervision globale — toutes réclamations clients et produits</p>
+    </div>
+  </div>
+
+  <!-- ── Alertes ──────────────────────────────────────── -->
+  @if (successMsg()) {
+    <div class="alert alert-success d-flex align-items-center gap-2 small py-2 mb-3 fade-alert">
+      <i class="bi bi-check-circle-fill"></i>{{ successMsg() }}
+    </div>
+  }
+  @if (errorMsg()) {
+    <div class="alert alert-danger d-flex align-items-center gap-2 small py-2 mb-3 fade-alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>{{ errorMsg() }}
+    </div>
+  }
+
+  <!-- ── Stats ────────────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="ar-stats mb-4">
+      <div class="ar-stat">
+        <span class="ar-stat-value">{{ stats().total }}</span>
+        <span class="ar-stat-label">Total</span>
+      </div>
+      <div class="ar-stat ar-stat--warning">
+        <i class="bi bi-hourglass-split ar-stat-icon"></i>
+        <span class="ar-stat-value">{{ stats().attente }}</span>
+        <span class="ar-stat-label">En attente</span>
+      </div>
+      <div class="ar-stat ar-stat--info">
+        <i class="bi bi-arrow-repeat ar-stat-icon"></i>
+        <span class="ar-stat-value">{{ stats().enCours }}</span>
+        <span class="ar-stat-label">En cours</span>
+      </div>
+      <div class="ar-stat ar-stat--success">
+        <i class="bi bi-check-circle ar-stat-icon"></i>
+        <span class="ar-stat-value">{{ stats().resolues }}</span>
+        <span class="ar-stat-label">Résolues</span>
+      </div>
+      <div class="ar-stat ar-stat--danger">
+        <i class="bi bi-x-circle ar-stat-icon"></i>
+        <span class="ar-stat-value">{{ stats().rejetees }}</span>
+        <span class="ar-stat-label">Rejetées</span>
+      </div>
+      <div class="ar-stat ar-stat--purple">
+        <i class="bi bi-chat-left-text ar-stat-icon"></i>
+        <span class="ar-stat-value">{{ stats().generales }}</span>
+        <span class="ar-stat-label">Générales</span>
+      </div>
+      <div class="ar-stat ar-stat--orange">
+        <i class="bi bi-box ar-stat-icon"></i>
+        <span class="ar-stat-value">{{ stats().produits }}</span>
+        <span class="ar-stat-label">Produits</span>
+      </div>
+    </div>
+  }
+
+  <!-- ── Toolbar ───────────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="ar-toolbar mb-3">
+      <div class="ar-filters">
+        @for (s of statuts; track s.value) {
+          <button
+            class="ar-filter-btn"
+            [class.active]="filterStatut() === s.value"
+            (click)="setFilterStatut(s.value)">
+            {{ s.label }}
+          </button>
+        }
+      </div>
+      <div class="ar-type-filters">
+        @for (t of types; track t.value) {
+          <button
+            class="ar-type-btn"
+            [class.active]="filterType() === t.value"
+            (click)="setFilterType(t.value)">
+            {{ t.label }}
+          </button>
+        }
+      </div>
+      <div class="ar-search">
+        <i class="bi bi-search ar-search-icon"></i>
+        <input
+          type="text"
+          class="ar-search-input"
+          placeholder="Client, produit, description..."
+          (input)="onSearch($event)">
+      </div>
+    </div>
+  }
+
+  <!-- ── Chargement ───────────────────────────────────── -->
+  @if (loading()) {
+    <div class="ar-loading">
+      <div class="spinner-border text-primary" style="width:2rem;height:2rem;"></div>
+      <span class="text-muted small">Chargement...</span>
+    </div>
+  }
+
+  <!-- ── Table ─────────────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="ar-table-card">
+      <div class="table-responsive">
+        <table class="table ar-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Réf.</th>
+              <th>Type</th>
+              <th>Client</th>
+              <th>Produit</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th class="text-center pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            @if (filtered().length === 0) {
+              <tr>
+                <td colspan="8" class="ar-empty-row">
+                  <div class="ar-empty">
+                    <div class="ar-empty-icon"><i class="bi bi-chat-square-text"></i></div>
+                    <p class="fw-semibold mb-1">Aucune réclamation</p>
+                    <p class="text-muted small mb-0">Aucun résultat pour ces filtres.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+
+            @for (r of filtered(); track getFullId(r)) {
+              <tr class="ar-row" [class.ar-row--selected]="selectedId() === getFullId(r)" (click)="openDetail(r)">
+
+                <!-- Ref -->
+                <td class="ps-4">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="ar-dot" [ngClass]="'ar-dot--' + getStatutConfig(r).color"></div>
+                    <span class="ar-ref">#{{ getId(r) }}</span>
+                  </div>
+                </td>
+
+                <!-- Type -->
+                <td>
+                  <span class="ar-type-badge" [class.ar-type-badge--produit]="r.type === 'produit'">
+                    <i class="bi me-1" [ngClass]="r.type === 'produit' ? 'bi-box' : 'bi-chat-left-text'"></i>
+                    {{ r.type === 'produit' ? 'Produit' : 'Générale' }}
+                  </span>
+                </td>
+
+                <!-- Client -->
+                <td>
+                  @if (r.client) {
+                    <div class="ar-client">
+                      <div class="ar-avatar">{{ r.client.nom.charAt(0).toUpperCase() }}</div>
+                      <div>
+                        <div class="ar-client-nom">{{ r.client.nom }}</div>
+                        <div class="ar-client-email">{{ r.client.email }}</div>
+                      </div>
+                    </div>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+
+                <!-- Produit -->
+                <td>
+                  @if (r.produit) {
+                    <div class="d-flex align-items-center gap-2">
+                      @if (r.produit.image) {
+                        <img [src]="r.produit.image" [alt]="r.produit.nom" class="ar-produit-img">
+                      }
+                      <span class="ar-produit-nom">{{ r.produit.nom }}</span>
+                    </div>
+                  } @else {
+                    <span class="text-muted small">—</span>
+                  }
+                </td>
+
+                <!-- Description -->
+                <td class="ar-desc-cell">
+                  <span class="ar-desc">{{ r.description }}</span>
+                </td>
+
+                <!-- Date -->
+                <td>
+                  @if (getDate(r)) {
+                    <span class="ar-date">{{ getDate(r) | date:'dd/MM/yy' }}</span>
+                  } @else { <span class="text-muted">—</span> }
+                </td>
+
+                <!-- Badge statut -->
+                <td>
+                  <span class="ar-badge" [ngClass]="'ar-badge--' + getStatutConfig(r).color">
+                    <i class="bi me-1" [ngClass]="getStatutConfig(r).icon"></i>
+                    {{ getStatutConfig(r).label }}
+                    <!-- Icône cadenas si terminal -->
+                    @if (isTerminalStatut(r)) {
+                      <i class="bi bi-lock-fill ms-1 opacity-75" title="Statut final — irréversible"></i>
+                    }
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td class="text-center pe-4" (click)="$event.stopPropagation()">
+                  <div class="ar-actions">
+
+                    @if (isUpdating(r)) {
+                      <span class="spinner-border spinner-border-sm text-primary"></span>
+                    } @else if (isTerminalStatut(r)) {
+                      <!-- Statut terminal : select désactivé avec indicateur visuel -->
+                      <span class="ar-terminal-badge" title="Clôturée — aucune modification possible">
+                        <i class="bi bi-lock-fill me-1"></i>Clôturée
+                      </span>
+                    } @else {
+                      <!-- Select dynamique : seules les transitions autorisées sont affichées -->
+                      <select
+                        class="ar-select"
+                        [value]="getStatut(r)"
+                        (change)="updateStatut(getFullId(r), $any($event.target).value, getStatut(r))">
+                        <!-- Option courante toujours visible mais non sélectionnable comme cible -->
+                        <option [value]="getStatut(r)" disabled>
+                          {{ getStatutConfig(r).label }}
+                        </option>
+                        @for (nextStatut of getAllowedTransitions(r); track nextStatut) {
+                          <option [value]="nextStatut">
+                            → {{ nextStatut === 'en cours' ? 'En cours' :
+                                 nextStatut === 'resolue'  ? 'Résolue'  : 'Rejetée' }}
+                          </option>
+                        }
+                      </select>
+                    }
+
+                    <!-- Détail -->
+                    <button class="btn btn-sm btn-outline-primary ar-action-btn" title="Voir" (click)="openDetail(r)">
+                      <i class="bi bi-eye"></i>
+                    </button>
+
+                    <!-- Supprimer -->
+                    <button
+                      class="btn btn-sm btn-outline-danger ar-action-btn"
+                      title="Supprimer"
+                      [disabled]="isDeleting(r)"
+                      (click)="confirmDelete(r)">
+                      @if (isDeleting(r)) {
+                        <span class="spinner-border spinner-border-sm"></span>
+                      } @else {
+                        <i class="bi bi-trash3"></i>
+                      }
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (filtered().length > 0) {
+      <p class="text-muted small mt-2 mb-0 text-end">
+        {{ filtered().length }} réclamation{{ filtered().length > 1 ? 's' : '' }}
+        affichée{{ filtered().length > 1 ? 's' : '' }}
+      </p>
+    }
+  }
+
+  <!-- ── Panneau détail admin ──────────────────────────── -->
+  @if (selected()) {
+    <div class="ar-overlay" (click)="closeDetail()">
+      <div class="ar-panel" (click)="$event.stopPropagation()">
+
+        <div class="ar-panel-header">
+          <div>
+            <span class="text-muted small d-block">Réclamation</span>
+            <h6 class="fw-bold mb-0">#{{ getId(selected()!) }}</h6>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="ar-type-badge" [class.ar-type-badge--produit]="selected()!.type === 'produit'">
+              {{ selected()!.type === 'produit' ? 'Produit' : 'Générale' }}
+            </span>
+            <span class="ar-badge" [ngClass]="'ar-badge--' + getStatutConfig(selected()!).color">
+              {{ getStatutConfig(selected()!).label }}
+              @if (isTerminalStatut(selected()!)) {
+                <i class="bi bi-lock-fill ms-1" title="Statut final"></i>
+              }
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" (click)="closeDetail()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="ar-panel-body">
+
+          <!-- Client -->
+          @if (selected()!.client) {
+            <div class="ar-detail-section">
+              <label class="ar-detail-label">Client</label>
+              <div class="d-flex align-items-center gap-3">
+                <div class="ar-avatar ar-avatar--lg">{{ selected()!.client!.nom.charAt(0).toUpperCase() }}</div>
+                <div>
+                  <div class="fw-semibold">{{ selected()!.client!.nom }}</div>
+                  <div class="text-muted small">{{ selected()!.client!.email }}</div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Produit -->
+          @if (selected()!.produit) {
+            <div class="ar-detail-section">
+              <label class="ar-detail-label">Produit concerné</label>
+              <div class="d-flex align-items-center gap-2">
+                @if (selected()!.produit!.image) {
+                  <img [src]="selected()!.produit!.image" [alt]="selected()!.produit!.nom" class="ar-detail-img">
+                }
+                <span class="fw-semibold small">{{ selected()!.produit!.nom }}</span>
+              </div>
+            </div>
+          }
+
+          <!-- Description -->
+          <div class="ar-detail-section">
+            <label class="ar-detail-label">Description</label>
+            <p class="ar-detail-value">{{ selected()!.description }}</p>
+          </div>
+
+          <!-- Date -->
+          @if (getDate(selected()!)) {
+            <div class="ar-detail-section">
+              <label class="ar-detail-label">Date</label>
+              <p class="ar-detail-value mb-0">{{ getDate(selected()!) | date:'dd MMMM yyyy à HH:mm' }}</p>
+            </div>
+          }
+
+          <!-- Réponse existante -->
+          @if (selected()!.reponseAdmin) {
+            <div class="ar-detail-section ar-detail-section--response">
+              <label class="ar-detail-label">
+                <i class="bi bi-shield-check me-1 text-success"></i>Réponse envoyée
+              </label>
+              <p class="ar-detail-value mb-0">{{ selected()!.reponseAdmin }}</p>
+            </div>
+          }
+
+          <!-- Changer statut — workflow irréversible -->
+          <div class="ar-detail-section">
+            <label class="ar-detail-label">
+              Modifier le statut
+              @if (isTerminalStatut(selected()!)) {
+                <span class="badge bg-secondary ms-2 fw-normal" style="font-size:.7rem;">
+                  <i class="bi bi-lock-fill me-1"></i>Clôturée
+                </span>
+              }
+            </label>
+
+            @if (isTerminalStatut(selected()!)) {
+              <!-- Statut terminal : aucune action -->
+              <div class="ar-terminal-info">
+                <i class="bi bi-shield-lock-fill me-2"></i>
+                Cette réclamation est définitivement
+                <strong>{{ getStatutConfig(selected()!).label | lowercase }}</strong>.
+                Aucune modification n'est possible.
+              </div>
+            } @else {
+              <!-- Transitions disponibles uniquement -->
+              <div class="d-flex gap-2 flex-wrap">
+                @for (s of statuts; track s.value) {
+                  @if (s.value !== 'tous' && canGoTo(selected()!, s.value)) {
+                    <button
+                      class="btn btn-sm ar-statut-btn"
+                      [class.active]="getStatut(selected()!) === s.value"
+                      [disabled]="isUpdating(selected()!)"
+                      (click)="updateStatut(getFullId(selected()!), s.value, getStatut(selected()!))">
+                      {{ s.label }}
+                    </button>
+                  }
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Supprimer -->
+          <button
+            class="btn btn-outline-danger btn-sm w-100"
+            [disabled]="isDeleting(selected()!)"
+            (click)="confirmDelete(selected()!)">
+            @if (isDeleting(selected()!)) {
+              <span class="spinner-border spinner-border-sm me-2"></span>Suppression...
+            } @else {
+              <i class="bi bi-trash3 me-2"></i>Supprimer définitivement
+            }
+          </button>
+
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

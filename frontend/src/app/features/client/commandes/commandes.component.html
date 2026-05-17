@@ -1,0 +1,239 @@
+<div class="commandes-wrapper">
+
+  <!-- ══ PAGE HEADER ══════════════════════════════════════════════════════ -->
+  <header class="page-header">
+    <div class="header-noise"></div>
+    <div class="header-orb"></div>
+    <div class="header-content">
+      <div class="header-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Espace client
+      </div>
+      <h1 class="header-title">
+        <span class="title-icon"><i class="bi bi-bag-check"></i></span>
+        Mes Commandes
+      </h1>
+      <p class="header-subtitle">Suivez l'état de vos commandes en temps réel</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-box">
+        <span class="stat-number">{{ commandesVisibles().length }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-number">{{ compterParStatut('en_attente') }}</span>
+        <span class="stat-label">En attente</span>
+      </div>
+      <div class="stat-box stat-box--accent">
+        <span class="stat-number">{{ compterParStatut('livree') }}</span>
+        <span class="stat-label">Livrées</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ BODY ════════════════════════════════════════════════════════════ -->
+  <div class="commandes-container">
+
+    @if (erreur()) {
+      <div class="alert-error">
+        <div class="alert-icon"><i class="bi bi-exclamation-circle-fill"></i></div>
+        <span>{{ erreur() }}</span>
+      </div>
+    }
+
+    <!-- ── Filtres ──────────────────────────────────────────────────── -->
+    <div class="filtres-bar">
+      @for (f of filtres; track f.value) {
+        <button class="filtre-btn" [class.active]="filtreActif() === f.value"
+          (click)="filtreActif.set(f.value)">
+          {{ f.label }}
+          <span class="badge-count">
+            {{ f.value === 'tous' ? commandesVisibles().length : compterParStatut(f.value) }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <!-- ── Loading ─────────────────────────────────────────────────── -->
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="loading-ring"></div>
+        <p>Chargement de vos commandes…</p>
+      </div>
+    }
+
+    <!-- ── Vide ────────────────────────────────────────────────────── -->
+    @else if (commandesFiltrees().length === 0) {
+      <div class="empty-state">
+        <div class="empty-visual">
+          <div class="empty-circle-outer">
+            <div class="empty-circle-inner">
+              <i class="bi bi-bag-x"></i>
+            </div>
+          </div>
+        </div>
+        <h3>Aucune commande trouvée</h3>
+        <p>Vous n'avez pas encore de commandes dans cette catégorie.</p>
+        <a routerLink="/app/client/catalogue" class="btn-catalogue">
+          <i class="bi bi-shop"></i>
+          <span>Découvrir le catalogue</span>
+          <i class="bi bi-arrow-right btn-arrow"></i>
+        </a>
+      </div>
+    }
+
+    <!-- ── Liste ───────────────────────────────────────────────────── -->
+    @else {
+      <div class="commandes-list">
+        @for (commande of commandesFiltrees(); track commande.id; let i = $index) {
+          <div class="commande-card" [style.animation-delay]="(i * 50) + 'ms'">
+
+            <!-- Card accent line -->
+            <div class="card-accent-line"></div>
+
+            <div class="commande-header">
+              <div class="commande-id-block">
+                <div class="commande-icon"><i class="bi bi-receipt"></i></div>
+                <div>
+                  <div class="commande-id">Commande <span>#{{ commande.id }}</span></div>
+                  <div class="commande-date" *ngIf="getDate(commande)">
+                    <i class="bi bi-calendar3"></i>
+                    {{ getDate(commande) | date: 'dd MMM yyyy' }}
+                  </div>
+                </div>
+              </div>
+              <span class="statut-badge" [ngClass]="getStatutClass(commande.statut)">
+                <span class="statut-dot"></span>
+                {{ getStatutLabel(commande.statut) }}
+              </span>
+            </div>
+
+            <div class="commande-body">
+              <div class="info-chip">
+                <i class="bi bi-basket3"></i>
+                <span>{{ commande.nbr_produit ?? (commande.produits?.length ?? 0) }} article(s)</span>
+              </div>
+              <div class="info-chip info-chip--amount">
+                <i class="bi bi-currency-dollar"></i>
+                <span>{{ commande.montant | number: '1.2-2' }} <em>TND</em></span>
+              </div>
+            </div>
+
+            <div class="commande-footer">
+              <button class="btn-details" (click)="voirDetails(commande)">
+                <i class="bi bi-eye"></i>
+                <span>Voir détails</span>
+              </button>
+              @if (peutAnnuler(commande.statut)) {
+                <button class="btn-annuler" (click)="annuler(commande.id)">
+                  <i class="bi bi-x-circle"></i>
+                  <span>Annuler</span>
+                </button>
+              }
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+</div>
+
+<!-- ══ MODAL DÉTAILS ═════════════════════════════════════════════════════ -->
+@if (commandeSelectionnee()) {
+  <div class="modal-overlay" (click)="fermerDetails()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <!-- Top stripe -->
+      <div class="modal-stripe"></div>
+
+      <div class="modal-header">
+        <div class="modal-title-block">
+          <div class="modal-title-icon"><i class="bi bi-receipt"></i></div>
+          <div>
+            <h3>Commande <span>#{{ commandeSelectionnee()!.id }}</span></h3>
+            <p class="modal-subtitle">Détails de votre commande</p>
+          </div>
+        </div>
+        <button class="btn-close-modal" (click)="fermerDetails()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="detail-meta">
+          <span class="statut-badge" [ngClass]="getStatutClass(commandeSelectionnee()!.statut)">
+            <span class="statut-dot"></span>
+            {{ getStatutLabel(commandeSelectionnee()!.statut) }}
+          </span>
+          <span class="detail-date" *ngIf="commandeSelectionnee()!.date">
+            <i class="bi bi-calendar3"></i>
+            {{ commandeSelectionnee()!.date | date: 'dd MMMM yyyy' }}
+          </span>
+        </div>
+
+        @if (commandeSelectionnee()!.lignes && commandeSelectionnee()!.lignes!.length > 0) {
+          <div class="produits-liste">
+            <h4 class="produits-title">
+              <i class="bi bi-box2"></i>
+              Articles commandés
+            </h4>
+            @for (ligne of commandeSelectionnee()!.lignes!; track $index) {
+              <div class="produit-row">
+                <div class="produit-img-wrap">
+                  @if (ligne.product?.image) {
+                    <img [src]="ligne.product!.image" [alt]="ligne.product?.nom ?? ''"/>
+                  } @else {
+                    <div class="produit-placeholder"><i class="bi bi-box-seam"></i></div>
+                  }
+                </div>
+                <div class="produit-info">
+                  <span class="produit-nom">{{ ligne.product?.nom ?? '—' }}</span>
+                  <span class="produit-qte">
+                    {{ (ligne.product?.prix ?? 0) | number: '1.2-2' }} TND × {{ ligne.qty }}
+                  </span>
+                </div>
+                <div class="produit-prix">
+                  {{ ((ligne.product?.prix ?? 0) * ligne.qty) | number: '1.2-2' }}
+                  <em>TND</em>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="no-lignes">
+            <i class="bi bi-basket3"></i>
+            <span>
+              {{ commandeSelectionnee()!.nbr_produit ?? commandeSelectionnee()!.produits?.length ?? 0 }}
+              produit(s) commandé(s)
+            </span>
+          </div>
+        }
+
+        <div class="detail-total">
+          <div class="total-label">
+            <i class="bi bi-receipt-cutoff"></i>
+            Total TTC
+          </div>
+          <div class="total-value">
+            {{ commandeSelectionnee()!.montant | number: '1.2-2' }}
+            <span>TND</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        @if (peutAnnuler(commandeSelectionnee()!.statut)) {
+          <button class="btn-annuler" (click)="annuler(commandeSelectionnee()!.id)">
+            <i class="bi bi-x-circle"></i>
+            Annuler la commande
+          </button>
+        }
+        <button class="btn-fermer" (click)="fermerDetails()">Fermer</button>
+      </div>
+
+    </div>
+  </div>
+}

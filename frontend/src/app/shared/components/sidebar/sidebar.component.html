@@ -1,0 +1,113 @@
+<div class="sidebar" [class.sidebar-collapsed]="!isOpen" [class.sidebar-open]="isMobileOpen">
+
+  <!-- ── Brand ── -->
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <img src="assets/icone.png" alt="logo" style="height:30px;width:30px;object-fit:contain;flex-shrink:0;">
+      <span class="brand-text">Everything For You</span>
+    </div>
+    <button class="btn-sb-toggle" (click)="toggleSidebar()" [title]="isOpen ? 'Réduire' : 'Agrandir'">
+      <i class="bi bi-layout-sidebar-reverse"></i>
+    </button>
+  </div>
+
+  <!-- ── Navigation Admin ── -->
+  <nav class="sidebar-nav" *ngIf="role() === 'admin'" aria-label="Navigation admin">
+
+    <span class="nav-section-label">Principal</span>
+
+    <a class="sidebar-link" routerLink="/app/admin/dashboard"
+       routerLinkActive="active" [attr.data-tooltip]="'Dashboard'">
+      <i class="bi bi-speedometer2"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/admin/utilisateurs"
+       routerLinkActive="active" [attr.data-tooltip]="'Utilisateurs'">
+      <i class="bi bi-people"></i>
+      <span>Utilisateurs</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/admin/create-admin"
+       routerLinkActive="active" [attr.data-tooltip]="'Créer admin'">
+      <i class="bi bi-person-plus"></i>
+      <span>Créer admin</span>
+    </a>
+
+    <div class="nav-divider"></div>
+    <span class="nav-section-label">Catalogue</span>
+
+    <a class="sidebar-link" routerLink="/app/admin/product-admin"
+       routerLinkActive="active" [attr.data-tooltip]="'Produits'">
+      <i class="bi bi-box-seam"></i>
+      <span>Produits</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/admin/commandes-admin"
+       routerLinkActive="active" [attr.data-tooltip]="'Commandes'">
+      <i class="bi bi-receipt"></i>
+      <span>Commandes</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/admin/reclamation-admin"
+       routerLinkActive="active" [attr.data-tooltip]="'Réclamations'">
+      <i class="bi bi-chat-left-text"></i>
+      <span>Réclamations</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/admin/avis"
+       routerLinkActive="active" [attr.data-tooltip]="'Avis'">
+      <i class="bi bi-star"></i>
+      <span>Avis</span>
+    </a>
+
+  </nav>
+
+  <!-- ── Navigation Vendeur ── -->
+  <nav class="sidebar-nav" *ngIf="role() === 'vendeur'" aria-label="Navigation vendeur">
+
+    <span class="nav-section-label">Mon espace</span>
+
+    <a class="sidebar-link" routerLink="/app/vendeur/dashboard"
+       routerLinkActive="active" [attr.data-tooltip]="'Dashboard'">
+      <i class="bi bi-speedometer2"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/vendeur/produits"
+       routerLinkActive="active" [attr.data-tooltip]="'Produits'">
+      <i class="bi bi-box-seam"></i>
+      <span>Produits</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/vendeur/commandes"
+       routerLinkActive="active" [attr.data-tooltip]="'Commandes'">
+      <i class="bi bi-receipt"></i>
+      <span>Commandes</span>
+    </a>
+
+    <a class="sidebar-link" routerLink="/app/vendeur/reclamations"
+       routerLinkActive="active" [attr.data-tooltip]="'Réclamations'">
+      <i class="bi bi-chat-left-text"></i>
+      <span>Réclamations</span>
+    </a>
+
+  </nav>
+
+  <!-- ── Footer utilisateur ── -->
+  <div class="sidebar-footer">
+    <div class="avatar-circle">{{ getInitials(user()?.email) }}</div>
+    <div class="user-info">
+      <p class="user-email">{{ user()?.email }}</p>
+      <span class="badge"
+            [class.badge-admin]="role() === 'admin'"
+            [class.badge-vendeur]="role() === 'vendeur'">
+        {{ role() }}
+      </span>
+    </div>
+    <button class="dropdown-item" (click)="logout()" title="Déconnexion">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+
+</div>

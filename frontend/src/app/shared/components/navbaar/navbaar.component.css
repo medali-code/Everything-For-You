@@ -1,0 +1,437 @@
+/* ===========================
+   CSS Variables — même palette que le footer
+=========================== */
+:host {
+  --color-bg: #0f0d0b;
+  --color-surface: #161310;
+  --color-gold: #c9a84c;
+  --color-gold-light: #e2c47a;
+  --color-cream: #f5efe6;
+  --color-muted: rgba(245, 239, 230, 0.5);
+  --color-border: rgba(201, 168, 76, 0.15);
+  --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+/* ===========================
+   Navbar Shell
+=========================== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  transition: background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.navbar:not(.scrolled) {
+  background: transparent;
+}
+
+.navbar.scrolled {
+  background: rgba(15, 13, 11, 0.97);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 2px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ===========================
+   Inner Grid — 3 columns
+=========================== */
+.navbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 48px;
+  height: 76px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 32px;
+}
+
+/* ===========================
+   Brand — Left
+=========================== */
+.brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  height: 54px;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  border-radius: 6px;
+}
+
+.brand:hover .brand-logo {
+  transform: scale(1.04);
+  opacity: 0.9;
+}
+
+/* ===========================
+   Center Pill Navigation
+=========================== */
+.nav-center {
+  display: flex;
+  align-items: center;
+  background: rgba(201, 168, 76, 0.05);
+  border: 1px solid var(--color-border);
+  border-radius: 100px;
+  padding: 5px;
+  gap: 2px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--color-muted);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: var(--color-cream);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+.nav-link.active {
+  color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.12);
+}
+
+.nav-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  display: none;
+  flex-shrink: 0;
+}
+
+.nav-link.active .nav-dot {
+  display: block;
+}
+
+/* scrolled — même fond sombre */
+.navbar.scrolled .nav-center {
+  background: rgba(201, 168, 76, 0.06);
+  border-color: rgba(201, 168, 76, 0.2);
+}
+
+.navbar.scrolled .nav-link {
+  color: var(--color-muted);
+}
+
+.navbar.scrolled .nav-link:hover {
+  color: var(--color-cream);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+.navbar.scrolled .nav-link.active {
+  color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.12);
+}
+
+.navbar.scrolled .nav-dot {
+  background: var(--color-gold);
+}
+
+/* ===========================
+   Auth Buttons — Right
+=========================== */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-login {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 20px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+  background: transparent;
+  border: none;
+  border-radius: 100px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.btn-login:hover {
+  color: var(--color-cream);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+.navbar.scrolled .btn-login {
+  color: var(--color-muted);
+}
+
+.navbar.scrolled .btn-login:hover {
+  color: var(--color-cream);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+.btn-register {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--color-bg);
+  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 50%, var(--color-gold) 100%);
+  border: none;
+  border-radius: 100px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  box-shadow: 0 2px 16px rgba(201, 168, 76, 0.3);
+}
+
+.btn-register:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(201, 168, 76, 0.45);
+}
+
+.navbar.scrolled .btn-register {
+  box-shadow: 0 2px 16px rgba(201, 168, 76, 0.25);
+}
+
+.btn-register-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: rgba(15, 13, 11, 0.15);
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.btn-register-arrow svg {
+  display: block;
+}
+
+.btn-register:hover .btn-register-arrow {
+  transform: translateX(2px);
+}
+
+/* ===========================
+   Hamburger (Mobile)
+=========================== */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 1.5px;
+  background: var(--color-muted);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+
+.hamburger:hover span {
+  background: var(--color-gold);
+}
+
+.navbar.scrolled .hamburger span {
+  background: var(--color-muted);
+}
+
+.hamburger.open span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+.hamburger.open span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger.open span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* ===========================
+   Mobile Menu
+=========================== */
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 20px;
+  background: rgba(15, 13, 11, 0.98);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.4s ease, padding 0.4s ease;
+  border-top: 1px solid var(--color-border);
+}
+
+.mobile-menu.open {
+  max-height: 400px;
+  padding: 16px 20px 24px;
+}
+
+.mobile-nav-link {
+  display: block;
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.active {
+  color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.08);
+}
+
+.mobile-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 8px 0;
+}
+
+.mobile-btn-login {
+  display: block;
+  text-align: center;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-decoration: none;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  transition: all 0.25s ease;
+}
+
+.mobile-btn-login:hover {
+  color: var(--color-cream);
+  border-color: var(--color-gold);
+  background: rgba(201, 168, 76, 0.06);
+}
+
+.mobile-btn-register {
+  display: block;
+  text-align: center;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-bg);
+  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 50%, var(--color-gold) 100%);
+  border: none;
+  margin-top: 4px;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 2px 16px rgba(201, 168, 76, 0.3);
+}
+
+.mobile-btn-register:hover {
+  opacity: 0.88;
+  box-shadow: 0 4px 20px rgba(201, 168, 76, 0.45);
+}
+
+/* ===========================
+   Responsive
+=========================== */
+@media (max-width: 900px) {
+  .nav-center {
+    display: none;
+  }
+
+  .navbar-inner {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-actions {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+
+  .navbar-inner {
+    padding: 0 20px;
+    height: 64px;
+    grid-template-columns: 1fr auto;
+  }
+
+  .brand-logo {
+    height: 44px;
+  }
+}
+
+/* Full-width navbar, same visual design. */
+:host {
+  display: block;
+  inline-size: 100%;
+}
+
+.navbar {
+  inline-size: 100%;
+}
+
+.navbar-inner {
+  inline-size: 100%;
+  max-width: none;
+  padding-inline: clamp(20px, 4vw, 64px);
+}

@@ -1,0 +1,16 @@
+<div class="app-layout d-flex">
+
+  <app-sidebar *ngIf="!isClient()"></app-sidebar>
+
+  <div class="main-content d-flex flex-column">
+
+    <app-navbar *ngIf="isClient()"></app-navbar>
+
+    <main class="grow p-4">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+</div>
+
+<app-chatbot></app-chatbot>

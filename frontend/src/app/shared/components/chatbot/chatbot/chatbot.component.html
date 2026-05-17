@@ -1,0 +1,98 @@
+<!-- FAB -->
+<button class="chat-fab"
+        [class.open]="chatService.isOpen()"
+        (click)="chatService.toggle()"
+        [attr.aria-label]="chatService.isOpen() ? 'Fermer le chat' : 'Ouvrir le chat'"
+        [attr.aria-expanded]="chatService.isOpen()">
+  <i class="bi"
+     [class.bi-chat-dots-fill]="!chatService.isOpen()"
+     [class.bi-x-lg]="chatService.isOpen()">
+  </i>
+  <span class="chat-fab-badge" *ngIf="!chatService.isOpen() && chatService.unreadCount() > 0">
+    {{ chatService.unreadCount() }}
+  </span>
+</button>
+
+<!-- Fenêtre chat -->
+<div class="chat-window"
+     [class.open]="chatService.isOpen()"
+     role="dialog"
+     aria-label="Assistant EFY"
+     [attr.aria-hidden]="!chatService.isOpen()">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="chat-avatar">
+        <i class="bi bi-robot"></i>
+        <span class="chat-status-dot"></span>
+      </div>
+      <div>
+        <p class="chat-title">Assistant EFY</p>
+        <p class="chat-subtitle">En ligne · Répond instantanément</p>
+      </div>
+    </div>
+    <button class="chat-close"
+            (click)="chatService.toggle()"
+            aria-label="Fermer">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="chat-messages" #messagesContainer>
+    <div *ngFor="let msg of chatService.messages(); trackBy: trackMsg"
+         class="chat-msg"
+         [class.chat-msg--user]="msg.role === 'user'"
+         [class.chat-msg--bot]="msg.role === 'bot'">
+      <div class="chat-bubble">{{ msg.text }}</div>
+      <span class="chat-time">{{ msg.time | date:'HH:mm' }}</span>
+    </div>
+
+    <!-- Indicateur de frappe -->
+    <div class="chat-msg chat-msg--bot" *ngIf="chatService.loading()">
+      <div class="chat-bubble chat-typing" aria-label="En train d'écrire...">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div #messagesEnd></div>
+  </div>
+
+  <!-- Suggestions rapides -->
+  <div class="chat-suggestions" role="group" aria-label="Suggestions rapides">
+    <button class="suggestion-chip"
+            (click)="sendQuick('Où est ma commande ?')">
+      📦 Ma commande
+    </button>
+    <button class="suggestion-chip"
+            (click)="sendQuick('Comment faire un retour ?')">
+      🔁 Retour
+    </button>
+    <button class="suggestion-chip"
+            (click)="sendQuick('Contacter le support')">
+      📞 Support
+    </button>
+  </div>
+
+  <!-- Zone de saisie -->
+  <div class="chat-input-area">
+    <input
+      type="text"
+      class="chat-input"
+      placeholder="Écrivez votre message…"
+      [value]="inputValue()"
+      (input)="inputValue.set($any($event.target).value)"
+      (keydown.enter)="send()"
+      [attr.aria-label]="'Saisir un message'"
+      [disabled]="chatService.loading()"
+    />
+    <button class="chat-send"
+            (click)="send()"
+            [disabled]="!inputValue().trim() || chatService.loading()"
+            aria-label="Envoyer">
+      <i class="bi bi-send-fill"></i>
+    </button>
+  </div>
+
+</div>

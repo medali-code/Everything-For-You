@@ -1,0 +1,123 @@
+<div class="fade-in">
+
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1">Bonjour, {{ nomVendeur }} 👋</h4>
+    <p class="text-muted small mb-0">Voici un résumé de votre activité</p>
+  </div>
+
+  <div *ngIf="erreur()" class="alert alert-danger small py-2">
+    <i class="bi bi-exclamation-triangle me-1"></i>{{ erreur() }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading()" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="text-muted mt-2 small">Chargement...</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-4" *ngIf="!loading() && stats()">
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="stat-icon bg-primary-subtle rounded-3 p-3">
+              <i class="bi bi-box-seam text-primary fs-4"></i>
+            </div>
+            <span class="badge bg-primary-subtle text-primary rounded-pill">Produits</span>
+          </div>
+          <h2 class="fw-bold mb-0">{{ stats()!.totalProducts }}</h2>
+          <p class="text-muted small mb-0">Produits en ligne</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pb-3 px-4">
+          <a routerLink="/app/vendeur/produits" class="text-primary small text-decoration-none">
+            Gérer <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="stat-icon bg-success-subtle rounded-3 p-3">
+              <i class="bi bi-bag-check text-success fs-4"></i>
+            </div>
+            <span class="badge bg-success-subtle text-success rounded-pill">Commandes</span>
+          </div>
+          <h2 class="fw-bold mb-0">{{ stats()!.totalOrders }}</h2>
+          <p class="text-muted small mb-0">Commandes reçues</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pb-3 px-4">
+          <a routerLink="/app/vendeur/commandes" class="text-success small text-decoration-none">
+            Voir <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="stat-icon bg-warning-subtle rounded-3 p-3">
+              <i class="bi bi-cash-stack text-warning fs-4"></i>
+            </div>
+            <span class="badge bg-warning-subtle text-warning rounded-pill">Revenus</span>
+          </div>
+          <h2 class="fw-bold mb-0">{{ stats()!.totalRevenue | number:'1.2-2' }}</h2>
+          <p class="text-muted small mb-0">Total en DT</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pb-3 px-4">
+          <span class="text-warning small">Chiffre d'affaires</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="stat-icon bg-danger-subtle rounded-3 p-3">
+              <i class="bi bi-chat-left-text text-danger fs-4"></i>
+            </div>
+            <span class="badge bg-danger-subtle text-danger rounded-pill">Réclamations</span>
+          </div>
+          <h2 class="fw-bold mb-0">{{ stats()!.totalReclamations }}</h2>
+          <p class="text-muted small mb-0">À traiter</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pb-3 px-4">
+          <a routerLink="/app/vendeur/reclamations" class="text-danger small text-decoration-none">
+            Consulter <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Raccourcis -->
+  <div class="row g-4 mt-2" *ngIf="!loading()">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Accès rapide</h6>
+          <div class="d-flex flex-wrap gap-3">
+            <a routerLink="/app/vendeur/produits" class="btn btn-outline-primary rounded-3 px-4">
+              <i class="bi bi-plus-lg me-2"></i>Ajouter un produit
+            </a>
+            <a routerLink="/app/vendeur/commandes" class="btn btn-outline-success rounded-3 px-4">
+              <i class="bi bi-eye me-2"></i>Voir les commandes
+            </a>
+            <a routerLink="/app/vendeur/reclamations" class="btn btn-outline-danger rounded-3 px-4">
+              <i class="bi bi-chat-left-text me-2"></i>Voir les réclamations
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

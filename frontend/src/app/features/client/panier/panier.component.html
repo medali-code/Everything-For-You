@@ -1,0 +1,183 @@
+<div class="cart-shell">
+
+  <!-- ══ PAGE HEADER ════════════════════════════════════════════════════════ -->
+  <header class="cart-header">
+    <div class="cart-header-inner">
+      <div class="cart-eyebrow">Votre sélection</div>
+      <h1 class="cart-title">Mon Panier</h1>
+      <p class="cart-subtitle">{{ panierService.totalItems() }} article(s) dans votre panier</p>
+    </div>
+    <div class="cart-header-rule"></div>
+  </header>
+
+  <!-- ══ ALERTS ══════════════════════════════════════════════════════════════ -->
+  <div class="alert-strip alert-strip--success" *ngIf="successMsg()">
+    <span class="alert-icon">✓</span>
+    <span>{{ successMsg() }}</span>
+  </div>
+  <div class="alert-strip alert-strip--error" *ngIf="errorMsg()">
+    <span class="alert-icon">!</span>
+    <span>{{ errorMsg() }}</span>
+  </div>
+
+  <!-- ══ EMPTY STATE ═════════════════════════════════════════════════════════ -->
+  <div class="empty-cart" *ngIf="panierService.cartItems().length === 0">
+    <div class="empty-cart-icon">
+      <i class="bi bi-bag"></i>
+    </div>
+    <h2 class="empty-cart-title">Votre panier est vide</h2>
+    <p class="empty-cart-text">Parcourez notre catalogue et découvrez nos produits.</p>
+    <a routerLink="/app/client/catalogue" class="btn-discover">
+      Découvrir le catalogue
+      <span class="btn-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- ══ CART CONTENT ════════════════════════════════════════════════════════ -->
+  <div class="cart-grid" *ngIf="panierService.cartItems().length > 0">
+
+    <!-- ── Left: Items ──────────────────────────────────────────────────── -->
+    <section class="cart-items-section">
+
+      <div class="section-bar">
+        <span class="section-label">Articles <em>({{ panierService.totalItems() }})</em></span>
+        <button class="btn-clear" (click)="panierService.clearCart()">
+          <i class="bi bi-trash3"></i> Vider le panier
+        </button>
+      </div>
+
+      <div class="items-list">
+        <div class="cart-item" *ngFor="let item of panierService.cartItems()">
+
+          <!-- Image -->
+          <div class="item-img-wrap">
+            <img *ngIf="getImageUrl(item.produit.image, item.produit.imageUrl)"
+                 [src]="getImageUrl(item.produit.image, item.produit.imageUrl)!"
+                 [alt]="item.produit.nom">
+            <div *ngIf="!getImageUrl(item.produit.image, item.produit.imageUrl)"
+                 class="item-img-placeholder">
+              <i class="bi bi-bag-heart"></i>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="item-info">
+            <div class="item-category">{{ item.produit.category }}</div>
+            <h3 class="item-name">{{ item.produit.nom }}</h3>
+            <div class="item-unit-price">{{ item.produit.prix | number:'1.2-2' }} DT / unité</div>
+
+            <div class="item-badge item-badge--warn"
+                 *ngIf="item.produit.stock > 0 && item.produit.stock <= 5">
+              Plus que {{ item.produit.stock }} en stock
+            </div>
+            <div class="item-badge item-badge--sold"
+                 *ngIf="item.quantite >= item.produit.stock">
+              Stock maximum atteint
+            </div>
+          </div>
+
+          <!-- Qty + price + remove -->
+          <div class="item-controls">
+            <div class="qty-control">
+              <button class="qty-btn"
+                      (click)="panierService.updateQuantity(getId(item.produit.id, item.produit._id), item.quantite - 1)">
+                −
+              </button>
+              <span class="qty-value">{{ item.quantite }}</span>
+              <button class="qty-btn"
+                      [disabled]="item.quantite >= item.produit.stock"
+                      (click)="panierService.updateQuantity(getId(item.produit.id, item.produit._id), item.quantite + 1, item.produit.stock)">
+                +
+              </button>
+            </div>
+
+            <div class="item-line-total">
+              {{ (item.produit.prix * item.quantite) | number:'1.2-2' }} DT
+            </div>
+
+            <button class="item-remove"
+                    (click)="panierService.removeFromCart(getId(item.produit.id, item.produit._id))"
+                    title="Retirer">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <a routerLink="/app/client/catalogue" class="btn-continue">
+        <i class="bi bi-arrow-left"></i> Continuer les achats
+      </a>
+
+    </section>
+
+    <!-- ── Right: Summary ──────────────────────────────────────────────── -->
+    <aside class="cart-summary">
+
+      <div class="summary-inner">
+        <h2 class="summary-title">Récapitulatif</h2>
+
+        <!-- Product lines -->
+        <div class="summary-products">
+          <div class="summary-line summary-line--product"
+               *ngFor="let item of panierService.cartItems()">
+            <div class="summary-product-name">
+              {{ item.produit.nom }}
+              <span class="summary-qty">× {{ item.quantite }}</span>
+            </div>
+            <div class="summary-product-price">
+              {{ (item.produit.prix * item.quantite) | number:'1.2-2' }} DT
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <!-- Totals -->
+        <div class="summary-line">
+          <span>Sous-total</span>
+          <span>{{ panierService.total() | number:'1.2-2' }} DT</span>
+        </div>
+        <div class="summary-line">
+          <span>Livraison</span>
+          <span class="summary-free">Gratuite</span>
+        </div>
+        <div class="summary-line">
+          <span>TVA (19%)</span>
+          <span>{{ panierService.total() * 0.19 | number:'1.2-2' }} DT</span>
+        </div>
+
+        <div class="summary-total-block">
+          <span class="summary-total-label">Total TTC</span>
+          <span class="summary-total-value">{{ panierService.total() * 1.19 | number:'1.2-2' }} DT</span>
+        </div>
+
+        <!-- CTA -->
+        <button class="btn-checkout" (click)="passerCommande()" [disabled]="loading()">
+          <span class="spinner" *ngIf="loading()"></span>
+          <i class="bi bi-bag-check" *ngIf="!loading()"></i>
+          <span>{{ loading() ? 'Traitement...' : 'Passer la commande' }}</span>
+        </button>
+
+        <!-- Trust -->
+        <div class="trust-row">
+          <div class="trust-item">
+            <i class="bi bi-shield-check"></i>
+            <span>Paiement sécurisé</span>
+          </div>
+          <div class="trust-item">
+            <i class="bi bi-truck"></i>
+            <span>Livraison offerte</span>
+          </div>
+          <div class="trust-item">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>Retour 7 jours</span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+
+</div>

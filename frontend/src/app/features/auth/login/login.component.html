@@ -1,0 +1,243 @@
+<app-navbaar></app-navbaar>
+
+<div class="auth-page">
+
+  <!-- ══ LEFT PANEL ══════════════════════════════════════════════════════════ -->
+  <div class="left-panel d-none d-lg-flex">
+    <div class="lp-noise"></div>
+    <div class="lp-glow lp-glow-1"></div>
+    <div class="lp-glow lp-glow-2"></div>
+
+    <div class="lp-content">
+     
+
+      <div class="lp-headline">
+        <span class="lp-eyebrow">Bienvenue sur</span>
+        <h1>Everything<br/><em>For You</em></h1>
+        <p>La marketplace tunisienne de confiance — des milliers de produits, livrés rapidement</p>
+      </div>
+
+      <div class="lp-stats-row">
+        <div class="lp-stat"><span class="n">12k+</span><span class="l">Clients actifs</span></div>
+        <div class="lp-stat-sep"></div>
+        <div class="lp-stat"><span class="n">98%</span><span class="l">Satisfaction</span></div>
+        <div class="lp-stat-sep"></div>
+        <div class="lp-stat"><span class="n">24/7</span><span class="l">Support</span></div>
+      </div>
+
+      <div class="lp-pills">
+        <div class="lp-pill"><i class="bi bi-truck"></i> Livraison rapide</div>
+        <div class="lp-pill"><i class="bi bi-arrow-repeat"></i> Retours faciles</div>
+        <div class="lp-pill"><i class="bi bi-headset"></i> Support 24/7</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL ═════════════════════════════════════════════════════════ -->
+  <div class="right-panel">
+    <div class="auth-card" [class.card-otp]="mode() === 'gmail-code'">
+
+      <!-- Mobile logo -->
+      <div class="mobile-logo d-flex d-lg-none">
+        <img src="assets/icone.png" alt="Logo"/>
+        <span>Everything For You</span>
+      </div>
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           MODE 1 — Password login
+      ═════════════════════════════════════════════════════════════════════ -->
+      @if (mode() === 'password') {
+        <div class="card-section">
+          <div class="card-header">
+  <h2>Connexion</h2>
+  <p>Accédez à votre espace personnel</p>
+</div>
+
+          @if (erreur()) {
+            <div class="alert-box err"><i class="bi bi-exclamation-circle-fill"></i><span>{{ erreur() }}</span></div>
+          }
+          @if (success()) {
+            <div class="alert-box ok"><i class="bi bi-check-circle-fill"></i><span>{{ success() }}</span></div>
+          }
+
+          <!-- Gmail OTP button -->
+          <button type="button" class="btn-gmail" (click)="switchToGmail()" [disabled]="loading()">
+            <svg class="gmail-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            <span>Connexion avec Gmail </span>
+          </button>
+
+          <div class="divider"><span>ou avec mot de passe</span></div>
+
+          <form (ngSubmit)="onSubmit()" novalidate>
+            <div class="field-group">
+              <label class="field-label">Adresse email</label>
+              <div class="field-wrap">
+                <i class="bi bi-envelope field-ico"></i>
+                <input type="email" name="email" class="field-input"
+                  [(ngModel)]="form.email"
+                  placeholder="vous@exemple.com"
+                  autocomplete="email"/>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label">Mot de passe</label>
+                <a routerLink="/auth/forgot-password" class="forgot-link">Mot de passe oublié ?</a>              </div>
+              <div class="field-wrap">
+                <i class="bi bi-lock field-ico"></i>
+                <input [type]="showPassword() ? 'text' : 'password'"
+                  name="password" class="field-input"
+                  [(ngModel)]="form.password"
+                  placeholder="••••••••"
+                  autocomplete="current-password"/>
+                <button type="button" class="eye-btn" (click)="togglePassword()" tabindex="-1">
+                  <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" [disabled]="loading()">
+              @if (loading()) { <span class="spinner"></span><span>Connexion…</span> }
+              @else { <i class="bi bi-box-arrow-in-right"></i><span>Se connecter</span> }
+            </button>
+          </form>
+
+          <div class="card-footer-link">
+            <p>Pas encore de compte ? <a routerLink="/auth/register">Créer un compte <i class="bi bi-arrow-right"></i></a></p>
+          </div>
+        </div>
+      }
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           MODE 2 — Gmail: enter email to receive OTP
+      ═════════════════════════════════════════════════════════════════════ -->
+      @if (mode() === 'gmail-email') {
+        <div class="card-section">
+          <button type="button" class="btn-back-mode" (click)="switchToPassword()">
+            <i class="bi bi-arrow-left"></i> Retour
+          </button>
+
+          <div class="card-header">
+            <div class="gmail-mode-icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+            </div>
+            <h2>Connexion Gmail</h2>
+            <p>Entrez votre adresse Gmail pour recevoir un code de connexion</p>
+          </div>
+
+          @if (erreur()) {
+            <div class="alert-box err"><i class="bi bi-exclamation-circle-fill"></i><span>{{ erreur() }}</span></div>
+          }
+
+          <form (ngSubmit)="onSendCode()" novalidate>
+            <div class="field-group">
+              <label class="field-label">Adresse Gmail</label>
+              <div class="field-wrap">
+                <i class="bi bi-envelope field-ico"></i>
+                <input type="email" name="gmailEmail" class="field-input"
+                  [(ngModel)]="gmailEmail"
+                  placeholder="vous@gmail.com"
+                  autocomplete="email"/>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit btn-gmail-send" [disabled]="loading()">
+              @if (loading()) { <span class="spinner"></span><span>Envoi en cours…</span> }
+              @else { <i class="bi bi-send"></i><span>Envoyer le code</span> }
+            </button>
+          </form>
+
+          <div class="card-footer-link">
+            <p>Pas encore de compte ? <a routerLink="/auth/register">Créer un compte <i class="bi bi-arrow-right"></i></a></p>
+          </div>
+        </div>
+      }
+
+      <!-- ════════════════════════════════════════════════════════════════════
+           MODE 3 — Gmail: enter OTP code
+      ═════════════════════════════════════════════════════════════════════ -->
+      @if (mode() === 'gmail-code') {
+        <div class="card-section otp-section">
+
+          <button type="button" class="btn-back-mode" (click)="backToGmailEmail()">
+            <i class="bi bi-arrow-left"></i> Modifier l'email
+          </button>
+
+          <div class="otp-envelope-anim">
+            <i class="bi bi-envelope-open-heart"></i>
+          </div>
+
+          <div class="card-header">
+            <h2>Vérifiez votre Gmail</h2>
+            <p>
+              Un code à <strong>6 chiffres</strong> a été envoyé à<br/>
+              <span class="otp-email-badge">{{ sentEmail() }}</span>
+            </p>
+          </div>
+
+          @if (erreur()) {
+            <div class="alert-box err"><i class="bi bi-exclamation-circle-fill"></i><span>{{ erreur() }}</span></div>
+          }
+          @if (success()) {
+            <div class="alert-box ok"><i class="bi bi-check-circle-fill"></i><span>{{ success() }}</span></div>
+          }
+
+          <form (ngSubmit)="onVerifyCode()" novalidate>
+            <div class="field-group">
+              <label class="field-label" style="text-align:center">Code de vérification</label>
+              <div class="field-wrap">
+                <i class="bi bi-key field-ico"></i>
+                <input
+                  type="text"
+                  name="otpCode"
+                  class="field-input otp-input"
+                  [ngModel]="otpCode"
+                  (input)="onOtpInput($event)"
+                  placeholder="_ _ _ _ _ _"
+                  maxlength="6"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" [disabled]="loading() || otpCode.length < 6">
+              @if (loading()) { <span class="spinner"></span><span>Vérification…</span> }
+              @else { <i class="bi bi-shield-check"></i><span>Vérifier et se connecter</span> }
+            </button>
+          </form>
+
+          <div class="otp-resend">
+            <span>Pas reçu le code ?</span>
+            @if (resendTimer() > 0) {
+              <span class="resend-timer">Renvoyer dans {{ resendTimer() }}s</span>
+            } @else {
+              <button type="button" class="resend-btn" (click)="resendCode()">
+                <i class="bi bi-arrow-clockwise"></i> Renvoyer le code
+              </button>
+            }
+          </div>
+
+          <p class="otp-hint">
+            <i class="bi bi-info-circle"></i>
+            Vérifiez aussi vos spams. Le code expire dans <strong>15 minutes</strong>.
+          </p>
+        </div>
+      }
+
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

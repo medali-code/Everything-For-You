@@ -1,0 +1,204 @@
+<div class="catalogue-page">
+
+  <!-- ═══ HERO ══════════════════════════════════════════════════════════════ -->
+  <div class="catalogue-hero">
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">— Notre Collection</p>
+      <h1 class="hero-title">CATALOGUE<br><span class="hero-title-italic">Produits</span></h1>
+      <p class="hero-count">{{ filteredProduits().length }} articles disponibles</p>
+    </div>
+    <div class="hero-deco-number">24</div>
+  </div>
+
+  <!-- ═══ TOAST ═════════════════════════════════════════════════════════════ -->
+  <div class="cart-toast" [class.visible]="addedMsg()">
+    <span class="toast-dot"></span>
+    <span>{{ addedMsg() }}</span>
+  </div>
+
+  <!-- ═══ BODY ══════════════════════════════════════════════════════════════ -->
+  <div class="catalogue-body">
+
+    <!-- ── SIDEBAR ──────────────────────────────────────────────────────── -->
+    <aside class="catalogue-sidebar">
+
+      <!-- Search -->
+      <div class="sidebar-block">
+        <label class="sidebar-label">Rechercher</label>
+        <div class="search-wrap">
+          <input type="text"
+                 class="search-input"
+                 placeholder="Trouver un produit..."
+                 [value]="searchTerm()"
+                 (input)="searchTerm.set($any($event.target).value)">
+          <button *ngIf="searchTerm()" class="search-clear" (click)="searchTerm.set('')">
+            <i class="bi bi-x"></i>
+          </button>
+          <i class="bi bi-search search-icon"></i>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="sidebar-block">
+        <label class="sidebar-label">Catégories</label>
+        <ul class="cat-list">
+          <li>
+            <button class="cat-btn" [class.active]="selectedCategory() === ''"
+                    (click)="selectedCategory.set('')">
+              <span class="cat-label">Tous les produits</span>
+              <span class="cat-count">{{ produits().length }}</span>
+            </button>
+          </li>
+          <li *ngFor="let cat of categories">
+            <button class="cat-btn"
+                    [class.active]="selectedCategory() === cat"
+                    (click)="selectedCategory.set(cat)">
+              <i class="bi cat-ico" [ngClass]="getCategoryIcon(cat)"></i>
+              <span class="cat-label">{{ getCategoryLabel(cat) }}</span>
+              <span class="cat-count">{{ produits() | categoryCount:cat }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Sort -->
+      <div class="sidebar-block">
+        <label class="sidebar-label">Trier par</label>
+        <div class="sort-list">
+          <button class="sort-btn" [class.active]="sortOption() === ''"
+                  (click)="sortOption.set('')">Plus récents</button>
+          <button class="sort-btn" [class.active]="sortOption() === 'prix_asc'"
+                  (click)="sortOption.set('prix_asc')">Prix croissant</button>
+          <button class="sort-btn" [class.active]="sortOption() === 'prix_desc'"
+                  (click)="sortOption.set('prix_desc')">Prix décroissant</button>
+          <button class="sort-btn" [class.active]="sortOption() === 'nom'"
+                  (click)="sortOption.set('nom')">Nom A–Z</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ── MAIN ──────────────────────────────────────────────────────────── -->
+    <main class="catalogue-main">
+
+      <!-- Toolbar -->
+      <div class="catalogue-toolbar">
+        <span class="toolbar-count">
+          <strong>{{ sortedProduits().length }}</strong> produit(s)
+          <ng-container *ngIf="selectedCategory()"> · {{ getCategoryLabel(selectedCategory()) }}</ng-container>
+          <ng-container *ngIf="searchTerm()"> · "{{ searchTerm() }}"</ng-container>
+        </span>
+        <div class="view-btns">
+          <button [class.active]="viewMode() === 'grid'" (click)="viewMode.set('grid')">
+            <i class="bi bi-grid-3x3-gap"></i>
+          </button>
+          <button [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')">
+            <i class="bi bi-list-ul"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading()" class="skeleton-grid">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]">
+          <div class="sk sk-media"></div>
+          <div class="sk sk-line" style="width:70%"></div>
+          <div class="sk sk-line" style="width:40%"></div>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <div *ngIf="!loading()"
+           class="products-grid"
+           [class.list-mode]="viewMode() === 'list'">
+
+        <article *ngFor="let p of sortedProduits(); trackBy: trackById"
+                 class="product-card"
+                 (click)="voirDetail(p)">
+
+          <!-- Media -->
+          <div class="card-media">
+            <img *ngIf="getImageUrl(p)"
+                 [src]="getImageUrl(p)"
+                 [alt]="p.nom"
+                 class="card-img"
+                 loading="lazy"
+                 (error)="onImgError($event)">
+            <div class="card-placeholder"
+                 [style.display]="getImageUrl(p) ? 'none' : 'flex'">
+              <i class="bi bi-image"></i>
+            </div>
+
+            <!-- Top badges -->
+            <div class="card-top-left">
+              <span class="badge-category">{{ getCategoryLabel(p.category) }}</span>
+            </div>
+            <div class="card-top-right">
+              <span class="badge-rupture" *ngIf="p.stock === 0">Rupture</span>
+              <span class="badge-low" *ngIf="p.stock > 0 && p.stock <= 5">{{ p.stock }} restants</span>
+            </div>
+
+            <!-- Cart qty badge -->
+            <div class="badge-incart" *ngIf="panierService.getQuantiteInCart(getId(p)) > 0">
+              <i class="bi bi-cart-check"></i> {{ panierService.getQuantiteInCart(getId(p)) }}
+            </div>
+
+            <!-- Color swatches -->
+            <div class="color-swatches" *ngIf="p.couleurs && p.couleurs.length > 0">
+              <span *ngFor="let c of p.couleurs.slice(0,4)"
+                    class="swatch" [style.background]="c" [title]="c"></span>
+              <span class="swatch-more" *ngIf="p.couleurs.length > 4">+{{ p.couleurs.length - 4 }}</span>
+            </div>
+
+            <!-- Overlay -->
+            <div class="card-overlay">
+              <button class="overlay-btn" (click)="voirDetail(p); $event.stopPropagation()">
+                Voir détails <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="card-info">
+            <div class="card-meta">{{ getCategoryLabel(p.category) }}</div>
+            <h3 class="card-name">{{ p.nom }}</h3>
+            <p class="card-desc">{{ p.description }}</p>
+            <div class="card-bottom">
+              <div class="card-price-wrap">
+                <span class="card-price">{{ p.prix | number:'1.2-2' }}</span>
+                <span class="card-currency">DT</span>
+              </div>
+              <button class="card-add-btn"
+                      [class.out-of-stock]="p.stock === 0"
+                      [class.in-cart]="panierService.isInCart(getId(p))"
+                      [disabled]="p.stock === 0"
+                      (click)="ajouterAuPanier(p, $event)"
+                      [title]="p.stock === 0 ? 'Rupture de stock' : 'Ajouter au panier'">
+                <i class="bi"
+                   [ngClass]="p.stock === 0          ? 'bi-x-circle'
+                             : panierService.isInCart(getId(p)) ? 'bi-cart-check-fill'
+                             : 'bi-cart-plus'"></i>
+                <span *ngIf="panierService.getQuantiteInCart(getId(p)) > 0" class="qty-pill">
+                  {{ panierService.getQuantiteInCart(getId(p)) }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+        </article>
+
+        <!-- Empty -->
+        <div class="empty-state" *ngIf="sortedProduits().length === 0">
+          <div class="empty-ring"><i class="bi bi-search"></i></div>
+          <p class="empty-title">Aucun produit trouvé</p>
+          <p class="empty-sub">Modifiez vos filtres ou votre recherche.</p>
+          <button class="empty-reset" (click)="searchTerm.set(''); selectedCategory.set('')">
+            Réinitialiser
+          </button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>

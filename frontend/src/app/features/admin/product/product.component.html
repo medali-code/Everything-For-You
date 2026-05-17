@@ -1,0 +1,269 @@
+<div class="pa-page">
+
+  <!-- ══ Header ══════════════════════════════════════════════════════════ -->
+  <div class="pa-header">
+    <div class="pa-header-left">
+      <h1 class="pa-title">Produits</h1>
+      <span class="pa-subtitle">Gestion du catalogue</span>
+    </div>
+  </div>
+
+  <!-- ══ Stats ════════════════════════════════════════════════════════════ -->
+  <div class="pa-stats">
+    <div class="stat-card">
+      <span class="stat-label">Total produits</span>
+      <span class="stat-value">{{ stats().total }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">En stock</span>
+      <span class="stat-value stat-ok">{{ stats().enStock }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Rupture</span>
+      <span class="stat-value stat-danger">{{ stats().rupture }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Prix moyen</span>
+      <span class="stat-value">{{ stats().avgPrix | number:'1.2-2' }} DT</span>
+    </div>
+  </div>
+
+  <!-- ══ Filtres ══════════════════════════════════════════════════════════ -->
+  <div class="pa-filters">
+    <div class="search-wrap">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="6.5" cy="6.5" r="4.5"/><path d="M11 11l3 3"/>
+      </svg>
+      <input
+        class="input-search"
+        type="text"
+        placeholder="Rechercher un produit…"
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+
+    <select class="input-select" [ngModel]="selectedCategory()" (ngModelChange)="onCategory($event)">
+      <option value="">Toutes catégories</option>
+      <option *ngFor="let c of CATEGORIES" [value]="c">{{ CATEGORY_LABELS[c] }}</option>
+    </select>
+
+    <button class="btn-sort" (click)="toggleSort()" [title]="sortOrder() === 'asc' ? 'Prix croissant' : 'Prix décroissant'">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path *ngIf="sortOrder() === 'asc'" d="M4 12V4m0 0L2 6m2-2 2 2M12 4v8m0 0-2-2m2 2 2-2"/>
+        <path *ngIf="sortOrder() === 'desc'" d="M4 4v8m0 0-2-2m2 2 2-2M12 12V4m0 0-2 2m2-2 2 2"/>
+      </svg>
+      Prix
+    </button>
+
+    <span class="filter-count">{{ filteredProducts().length }} résultat(s)</span>
+  </div>
+
+  <!-- ══ État chargement / erreur ═════════════════════════════════════════ -->
+  <div *ngIf="loading()" class="pa-state">
+    <div class="spinner"></div>
+    <span>Chargement…</span>
+  </div>
+
+  <div *ngIf="error() && !loading()" class="pa-error">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11h.01"/>
+    </svg>
+    {{ error() }}
+    <button class="btn-link" (click)="loadProducts()">Réessayer</button>
+  </div>
+
+  <!-- ══ Table ════════════════════════════════════════════════════════════ -->
+  <div class="pa-table-wrap" *ngIf="!loading() && !error()">
+    <table class="pa-table" *ngIf="paginatedProducts().length; else empty">
+      <thead>
+        <tr>
+          <th style="width:56px">Image</th>
+          <th>Nom</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>Stock</th>
+          <th style="width:110px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of paginatedProducts(); trackBy: trackById" class="pa-row">
+          <td>
+            <!-- ✅ (error) utilise le placeholder SVG inline -->
+            <img class="product-thumb"
+                 [src]="getImageUrl(p)"
+                 [alt]="p.nom"
+                 (error)="$any($event.target).src=placeholder"/>
+          </td>
+          <td>
+            <span class="product-name">{{ p.nom }}</span>
+            <!-- ✅ description potentiellement undefined -->
+            <span class="product-desc">{{ p.description | slice:0:60 }}{{ (p.description || '').length > 60 ? '…' : '' }}</span>
+          </td>
+          <td>
+            <span class="badge-cat">{{ CATEGORY_LABELS[p.category] }}</span>
+          </td>
+          <td class="prix-cell">{{ p.prix | number:'1.2-2' }} DT</td>
+          <td>
+            <span class="badge-stock" [ngClass]="getStockClass(p.stock)">
+              {{ p.stock === 0 ? 'Rupture' : p.stock + ' unités' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+             
+              <button class="btn-icon btn-del" (click)="openDelete(p)" title="Supprimer">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 10h8l1-10"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #empty>
+      <div class="pa-empty">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
+          <rect x="6" y="6" width="28" height="28" rx="3"/><path d="M14 20h12M20 14v12"/>
+        </svg>
+        <span>Aucun produit trouvé</span>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- ══ Pagination ═══════════════════════════════════════════════════════ -->
+  <div class="pa-pagination" *ngIf="totalPages() > 1">
+    <button class="pg-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">‹</button>
+    <button
+      *ngFor="let pg of pages"
+      class="pg-btn"
+      [class.pg-active]="pg === currentPage()"
+      (click)="goToPage(pg)">
+      {{ pg }}
+    </button>
+    <button class="pg-btn" [disabled]="currentPage() === totalPages()" (click)="goToPage(currentPage() + 1)">›</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     MODAL OVERLAY
+══════════════════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" *ngIf="modalMode()" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <!-- ── DELETE ── -->
+    <ng-container *ngIf="modalMode() === 'delete'">
+      <div class="modal-header">
+        <h2 class="modal-title">Supprimer le produit</h2>
+        <button class="btn-close" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-confirm">
+          <div class="delete-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>
+            </svg>
+          </div>
+          <p>Voulez-vous vraiment supprimer <strong>{{ selectedProduct()?.nom }}</strong> ?<br>
+          <span class="text-muted">Cette action est irréversible.</span></p>
+        </div>
+        <div *ngIf="formError()" class="form-error">{{ formError() }}</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" (click)="closeModal()">Annuler</button>
+        <button class="btn-danger" (click)="confirmDelete()" [disabled]="formLoading()">
+          <span *ngIf="formLoading()" class="spinner-sm"></span>
+          {{ formLoading() ? 'Suppression…' : 'Supprimer' }}
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ── CREATE / EDIT ── -->
+    <ng-container *ngIf="modalMode() === 'create' || modalMode() === 'edit'">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ modalMode() === 'create' ? 'Nouveau produit' : 'Modifier le produit' }}</h2>
+        <button class="btn-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="form" (ngSubmit)="submit()" id="produit-form">
+
+          <!-- Image upload -->
+          <div class="field">
+            <label class="field-label">Image</label>
+            <div class="image-upload-wrap">
+              <div class="image-preview" *ngIf="previewUrl()">
+                <img [src]="previewUrl()!" alt="preview"/>
+              </div>
+              <label class="upload-btn">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M8 2v8M5 5l3-3 3 3"/><path d="M2 11v1a2 2 0 002 2h8a2 2 0 002-2v-1"/>
+                </svg>
+                {{ previewUrl() ? 'Changer l\'image' : 'Choisir une image' }}
+                <input type="file" accept="image/*" hidden (change)="onFileChange($event)"/>
+              </label>
+            </div>
+          </div>
+
+          <!-- Nom -->
+          <div class="field">
+            <label class="field-label">Nom <span class="required">*</span></label>
+            <input class="field-input" [class.invalid]="isInvalid('nom')" type="text"
+                   formControlName="nom" placeholder="Nom du produit"/>
+            <span *ngIf="isInvalid('nom')" class="field-hint error">Nom requis (2 caractères min.)</span>
+          </div>
+
+          <!-- Description -->
+          <div class="field">
+            <label class="field-label">Description</label>
+            <textarea class="field-input field-textarea"
+                      formControlName="description" rows="3"
+                      placeholder="Description du produit…"></textarea>
+          </div>
+
+          <!-- Prix + Stock (row) -->
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label">Prix (DT) <span class="required">*</span></label>
+              <input class="field-input" [class.invalid]="isInvalid('prix')" type="number"
+                     formControlName="prix" min="0" step="0.01" placeholder="0.00"/>
+              <span *ngIf="isInvalid('prix')" class="field-hint error">Prix requis</span>
+            </div>
+            <div class="field">
+              <label class="field-label">Stock <span class="required">*</span></label>
+              <input class="field-input" [class.invalid]="isInvalid('stock')" type="number"
+                     formControlName="stock" min="0" step="1" placeholder="0"/>
+              <span *ngIf="isInvalid('stock')" class="field-hint error">Stock requis</span>
+            </div>
+          </div>
+
+          <!-- Catégorie -->
+          <div class="field">
+            <label class="field-label">Catégorie <span class="required">*</span></label>
+            <select class="field-input" [class.invalid]="isInvalid('category')" formControlName="category">
+              <option value="" disabled>Sélectionner une catégorie</option>
+              <option *ngFor="let c of CATEGORIES" [value]="c">{{ CATEGORY_LABELS[c] }}</option>
+            </select>
+            <span *ngIf="isInvalid('category')" class="field-hint error">Catégorie requise</span>
+          </div>
+
+          <!-- Erreur globale -->
+          <div *ngIf="formError()" class="form-error">{{ formError() }}</div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-ghost" type="button" (click)="closeModal()">Annuler</button>
+        <button class="btn-primary" type="submit" form="produit-form" [disabled]="formLoading()">
+          <span *ngIf="formLoading()" class="spinner-sm"></span>
+          {{ formLoading() ? 'Enregistrement…' : (modalMode() === 'create' ? 'Créer' : 'Mettre à jour') }}
+        </button>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

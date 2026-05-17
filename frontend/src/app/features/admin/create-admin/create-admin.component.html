@@ -1,0 +1,131 @@
+<div class="create-admin-page">
+  <div class="create-admin-container">
+
+    <h2>
+      <i class="bi bi-person-plus"></i>
+      Créer un administrateur
+    </h2>
+
+    <form (ngSubmit)="onSubmit()" #adminForm="ngForm">
+
+      <!-- Nom -->
+      <div class="form-group required-field">
+        <label for="nom">
+          <i class="bi bi-person" style="color:var(--gold);font-size:.75rem"></i>
+          Nom complet
+          <span class="optional">*</span>
+        </label>
+        <input
+          id="nom"
+          type="text"
+          [(ngModel)]="form.nom"
+          name="nom"
+          #nom="ngModel"
+          required
+          placeholder="Nom complet"
+          [class.is-invalid]="nom.invalid && nom.touched"
+        />
+      </div>
+
+      <!-- Email -->
+      <div class="form-group required-field">
+        <label for="email">
+          <i class="bi bi-envelope" style="color:var(--gold);font-size:.75rem"></i>
+          Email
+          <span class="optional">*</span>
+        </label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="form.email"
+          name="email"
+          #email="ngModel"
+          required
+          email
+          placeholder="admin@example.com"
+          [class.is-invalid]="email.invalid && email.touched"
+        />
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="form-group required-field">
+        <label for="password">
+          <i class="bi bi-lock" style="color:var(--gold);font-size:.75rem"></i>
+          Mot de passe
+          <span class="optional">*</span>
+        </label>
+        <input
+          id="password"
+          type="password"
+          [(ngModel)]="form.password"
+          name="password"
+          #password="ngModel"
+          required
+          minlength="6"
+          placeholder="Minimum 6 caractères"
+          [class.is-invalid]="password.invalid && password.touched"
+        />
+      </div>
+
+      <!-- Téléphone -->
+      <div class="form-group">
+        <label for="tel">
+          <i class="bi bi-telephone" style="color:var(--gold);font-size:.75rem"></i>
+          Téléphone
+          <span class="optional">(optionnel)</span>
+        </label>
+        <input
+          id="tel"
+          type="tel"
+          [(ngModel)]="form.tel"
+          name="tel"
+          placeholder="+216 XX XXX XXX"
+        />
+      </div>
+
+      <!-- Adresse -->
+      <div class="form-group">
+        <label for="adresse">
+          <i class="bi bi-geo-alt" style="color:var(--gold);font-size:.75rem"></i>
+          Adresse
+          <span class="optional">(optionnel)</span>
+        </label>
+        <input
+          id="adresse"
+          type="text"
+          [(ngModel)]="form.adresse"
+          name="adresse"
+          placeholder="Adresse complète"
+        />
+      </div>
+
+      <!-- Erreur -->
+      @if (erreur()) {
+        <div class="message erreur">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          {{ erreur() }}
+        </div>
+      }
+
+      <!-- Succès -->
+      @if (succes()) {
+        <div class="message succes">
+          <i class="bi bi-check-circle-fill"></i>
+          {{ succes() }}
+        </div>
+      }
+
+      <!-- Submit -->
+      <button type="submit" [disabled]="loading() || adminForm.invalid">
+        @if (loading()) {
+          <i class="bi bi-hourglass-split"></i>
+          Création en cours…
+        } @else {
+          <i class="bi bi-person-badge-fill"></i>
+          Créer l'administrateur
+        }
+      </button>
+
+    </form>
+  </div>
+</div>

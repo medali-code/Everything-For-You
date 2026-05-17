@@ -1,0 +1,322 @@
+<div class="page">
+
+  <!-- ── En-tête ── -->
+  <header class="page-header">
+    <div class="header-left">
+      <span class="header-tag">Administration</span>
+      <h1 class="page-title">Commandes</h1>
+    </div>
+    <div class="header-right">
+      <span class="total-badge">
+        {{ filteredCommandes.length }} commande{{ filteredCommandes.length !== 1 ? 's' : '' }}
+      </span>
+    </div>
+  </header>
+
+  <!-- ── Statistiques rapides ── -->
+  <section class="stats-row">
+    <div class="stat-card accent-yellow">
+      <span class="stat-icon">⏳</span>
+      <div>
+        <p class="stat-value">{{ stats.enAttente }}</p>
+        <p class="stat-label">En attente</p>
+      </div>
+    </div>
+    <div class="stat-card accent-blue">
+      <span class="stat-icon">✅</span>
+      <div>
+        <p class="stat-value">{{ stats.confirmee }}</p>
+        <p class="stat-label">Confirmées</p>
+      </div>
+    </div>
+    <div class="stat-card accent-green">
+      <span class="stat-icon">📦</span>
+      <div>
+        <p class="stat-value">{{ stats.livree }}</p>
+        <p class="stat-label">Livrées</p>
+      </div>
+    </div>
+    <div class="stat-card accent-purple">
+      <span class="stat-icon">💰</span>
+      <div>
+        <p class="stat-value">{{ stats.revenue | number:'1.0-0' }} <small>TND</small></p>
+        <p class="stat-label">Revenus totaux</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Barre de recherche + filtres ── -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Rechercher par ID, nom, client…"
+        [(ngModel)]="searchQuery"
+        (input)="applyFilters()"
+      />
+    </div>
+
+    <div class="filter-tabs">
+      <button
+        *ngFor="let s of statuts"
+        class="filter-tab"
+        [class.active]="filterStatut === s.value"
+        (click)="filterStatut = s.value; applyFilters()"
+      >
+        {{ s.label }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Chargement ── -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des commandes…</p>
+  </div>
+
+  <!-- ── Liste vide ── -->
+  <div *ngIf="!isLoading && filteredCommandes.length === 0" class="empty-state">
+    <div class="empty-icon">🗂️</div>
+    <p class="empty-title">Aucune commande trouvée</p>
+    <p class="empty-sub">Essayez de modifier vos filtres ou votre recherche.</p>
+  </div>
+
+  <!-- ── Tableau des commandes ── -->
+  <div *ngIf="!isLoading && filteredCommandes.length > 0" class="table-wrap">
+    <table class="cmd-table">
+      <thead>
+        <tr>
+          <th>Commande</th>
+          <th>Client</th>
+          <th>Date</th>
+          <th>Produits</th>
+          <th>Montant</th>
+          <th>Statut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let cmd of filteredCommandes; trackBy: trackById"
+          class="cmd-row"
+          (click)="openDetail(cmd)"
+        >
+          <!-- Ref -->
+          <td class="col-id">
+            <span class="id-text">#{{ cmd.id | slice:0:8 }}…</span>
+          </td>
+
+          <!-- Client -->
+          <td class="col-client">
+            <div class="client-info">
+              <span class="client-avatar">{{ clientNom(cmd).charAt(0).toUpperCase() }}</span>
+              <div>
+                <p class="client-nom">{{ clientNom(cmd) }}</p>
+                <p class="client-email">{{ clientEmail(cmd) }}</p>
+              </div>
+            </div>
+          </td>
+
+          <!-- Date -->
+          <td class="col-date">
+            {{ (cmd.date || cmd.createdAt) | date:'dd/MM/yyyy' }}<br>
+            <span class="time-sub">{{ (cmd.date || cmd.createdAt) | date:'HH:mm' }}</span>
+          </td>
+
+          <!-- Produits -->
+          <td class="col-produits">
+            <span class="produit-badge">
+              {{ cmd.nbr_produit || cmd.lignes?.length || 0 }} art.
+            </span>
+          </td>
+
+          <!-- Montant -->
+          <td class="col-montant">
+            <strong>{{ cmd.montant | number:'1.2-2' }}</strong>
+            <span class="currency">TND</span>
+          </td>
+
+          <!-- ✅ Verrouillé si annulée / confirmée / livrée -->
+          <td class="col-statut" (click)="$event.stopPropagation()">
+            <div style="position:relative;display:inline-block">
+              <select
+                class="statut-select"
+                [ngClass]="'statut-' + cmd.statut"
+                [(ngModel)]="cmd.statut"
+                (ngModelChange)="changeStatut(cmd, $event)"
+                [disabled]="isStatutVerrouille(cmd.statut)"
+                [title]="isStatutVerrouille(cmd.statut) ? 'Ce statut ne peut plus être modifié' : ''"
+              >
+                <option *ngFor="let opt of statutOptions" [value]="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+              <span
+                *ngIf="isStatutVerrouille(cmd.statut)"
+                style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none"
+              >🔒</span>
+            </div>
+          </td>
+
+          <!-- Action -->
+          <td class="col-action" (click)="$event.stopPropagation()">
+            <button class="btn-detail" (click)="openDetail(cmd)">Détail</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ── Modal ── -->
+<div
+  *ngIf="selectedCommande"
+  (click)="closeDetail()"
+  style="
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,0.88);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; font-family: 'DM Sans', sans-serif;
+  "
+>
+  <div
+    (click)="$event.stopPropagation()"
+    style="
+      background: #1c1c1c; color: #f5f0e8;
+      border-radius: 14px; width: 100%; max-width: 600px;
+      max-height: 85vh; overflow-y: auto;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    "
+  >
+
+    <!-- Header modal -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:24px 24px 18px;border-bottom:1px solid rgba(255,255,255,0.08)">
+      <div>
+        <span style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:#c9a84c;margin-bottom:4px">
+          Détail commande
+        </span>
+        <h2 style="font-size:20px;font-weight:700;margin:0;font-family:'Courier New',monospace;color:#f5f0e8">
+          #{{ selectedCommande.id | slice:0:8 }}…
+        </h2>
+      </div>
+      <button
+        (click)="closeDetail()"
+        style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#f5f0e8;width:32px;height:32px;border-radius:6px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center"
+      >✕</button>
+    </div>
+
+    <!-- Infos client -->
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <span style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:14px">
+        Client
+      </span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <span style="font-size:11px;color:#888;font-weight:600;display:block">Nom</span>
+          <span style="font-size:14px;color:#f5f0e8;font-weight:500">{{ clientNom(selectedCommande) }}</span>
+        </div>
+        <div>
+          <span style="font-size:11px;color:#888;font-weight:600;display:block">Email</span>
+          <span style="font-size:14px;color:#f5f0e8;font-weight:500">{{ clientEmail(selectedCommande) }}</span>
+        </div>
+        <div *ngIf="selectedCommande.telephone">
+          <span style="font-size:11px;color:#888;font-weight:600;display:block">Téléphone</span>
+          <span style="font-size:14px;color:#f5f0e8;font-weight:500">{{ selectedCommande.telephone }}</span>
+        </div>
+        <div *ngIf="selectedCommande.adresse">
+          <span style="font-size:11px;color:#888;font-weight:600;display:block">Adresse</span>
+          <span style="font-size:14px;color:#f5f0e8;font-weight:500">{{ selectedCommande.adresse }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Produits -->
+    <div style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <span style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:14px">
+        Produits ({{ selectedCommande.lignes?.length || 0 }})
+      </span>
+
+      <div
+        *ngFor="let ligne of selectedCommande.lignes"
+        style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:8px;border:1px solid rgba(255,255,255,0.06);margin-bottom:8px"
+      >
+        <div style="width:44px;height:44px;border-radius:6px;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+          <img
+            *ngIf="ligne.product?.image || ligne.product?.imageUrl"
+            [src]="ligne.product?.image || ligne.product?.imageUrl"
+            [alt]="ligne.product?.nom"
+            style="width:44px;height:44px;border-radius:6px;object-fit:cover"
+          />
+          <span *ngIf="!ligne.product?.image && !ligne.product?.imageUrl">📦</span>
+        </div>
+        <div style="flex:1;min-width:0">
+          <p style="font-size:14px;font-weight:600;margin:0;color:#f5f0e8">
+            {{ ligne.product?.nom || '—' }}
+          </p>
+          <p style="font-size:12px;color:#888;margin:2px 0 0">
+            {{ ligne.qty || ligne.quantite }} ×
+            {{ ligne.prixUnitaire || ligne.product?.prix || 0 | number:'1.2-2' }} TND
+          </p>
+        </div>
+        <span style="font-size:14px;font-weight:700;color:#3ecf8e;white-space:nowrap">
+          {{ ((ligne.qty || ligne.quantite || 0) * (ligne.prixUnitaire || ligne.product?.prix || 0)) | number:'1.2-2' }} TND
+        </span>
+      </div>
+
+      <p
+        *ngIf="!selectedCommande.lignes || selectedCommande.lignes.length === 0"
+        style="color:#888;font-size:14px;margin:0"
+      >
+        Aucun produit trouvé.
+      </p>
+    </div>
+
+    <!-- Footer modal -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;flex-wrap:wrap;gap:16px">
+      <div style="font-size:16px;color:#888">
+        Total :
+        <strong style="color:#f5f0e8;font-size:20px">
+          {{ selectedCommande.montant | number:'1.2-2' }} TND
+        </strong>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#888">
+          Modifier le statut
+        </span>
+
+        <!-- ✅ Message si verrouillé -->
+        <div
+          *ngIf="isStatutVerrouille(selectedCommande.statut)"
+          style="display:flex;align-items:center;gap:6px;font-size:12px;color:#888;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:7px 14px"
+        >
+          🔒 <span>Statut verrouillé — aucune modification possible</span>
+        </div>
+
+        <!-- ✅ Select verrouillé si annulée / confirmée / livrée -->
+        <select
+          *ngIf="!isStatutVerrouille(selectedCommande.statut)"
+          class="statut-select statut-lg"
+          [ngClass]="'statut-' + selectedCommande.statut"
+          [(ngModel)]="selectedCommande.statut"
+          (ngModelChange)="changeStatut(selectedCommande, $event)"
+          style="padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#2a2a2a;color:#f5f0e8;font-size:13px;font-weight:600;cursor:pointer;outline:none"
+        >
+          <option
+            *ngFor="let opt of statutOptions"
+            [value]="opt.value"
+            style="background:#1c1c1c"
+          >
+            {{ opt.label }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+</div>

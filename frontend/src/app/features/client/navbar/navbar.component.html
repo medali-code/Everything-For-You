@@ -1,0 +1,135 @@
+<header class="client-navbar" [class.scrolled]="isScrolled">
+
+  <!-- ── Logo ── -->
+  <div class="navbar-brand">
+    <img src="assets/icone.png" alt="logo" class="navbar-logo">
+    <span class="navbar-brand-text">Everything<em>For You</em></span>
+  </div>
+
+  <!-- ── Liens principaux ── -->
+  <nav class="navbar-links" aria-label="Navigation client">
+    <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+      <span>Accueil</span>
+    </a>
+    <a class="nav-link" routerLink="/app/client/catalogue" routerLinkActive="active">
+      <span>Catalogue</span>
+    </a>
+    <a class="nav-link" routerLink="/app/client/commandes" routerLinkActive="active">
+      <span>Commandes</span>
+    </a>
+    <a class="nav-link" routerLink="/app/client/reclamations" routerLinkActive="active">
+      <span>Reclamations</span>
+    </a>
+    <a class="nav-link" routerLink="/app/client/avis" routerLinkActive="active">
+      <span>Contact</span>
+    </a>
+    <a class="nav-link" routerLink="/a-propos" routerLinkActive="active">
+      <span>A Propos</span>
+    </a>
+  </nav>
+
+  <!-- ── Actions droite ── -->
+  <div class="navbar-actions">
+
+    <!-- Panier pill -->
+    <a class="cart-btn" routerLink="/app/client/panier" routerLinkActive="cart-active" title="Mon panier">
+      <span class="cart-icon-wrap">
+        <svg class="cart-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="3" y1="6" x2="21" y2="6"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M16 10a4 4 0 01-8 0"
+                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="cart-badge" *ngIf="cartCount > 0">
+          {{ cartCount > 99 ? '99+' : cartCount }}
+        </span>
+      </span>
+      <span class="cart-label">Panier</span>
+    </a>
+
+    <span class="nav-divider"></span>
+
+    <!-- Avatar initiales -->
+    <div class="user-avatar" *ngIf="user()" [title]="user()?.email ?? ''">
+      {{ getInitials(user()?.email) }}
+    </div>
+
+    <!-- Logout -->
+    <button class="btn-logout" (click)="logout()" title="Déconnexion">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"
+              stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="16 17 21 12 16 7"
+                  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="21" y1="12" x2="9" y2="12"
+              stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- ── Burger mobile ── -->
+  <button class="btn-burger" [class.open]="mobileOpen" (click)="toggleMobile()" aria-label="Menu">
+    <span class="burger-bar"></span>
+    <span class="burger-bar"></span>
+    <span class="burger-bar"></span>
+  </button>
+
+</header>
+
+<!-- ── Overlay mobile ── -->
+<div class="mobile-overlay" [class.open]="mobileOpen" (click)="mobileOpen=false"></div>
+
+<!-- ── Drawer mobile ── -->
+<div class="mobile-drawer" [class.open]="mobileOpen">
+
+  <div class="drawer-head">
+    <span class="drawer-brand">Menu</span>
+    <button class="drawer-close" (click)="mobileOpen=false" aria-label="Fermer">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav class="drawer-nav">
+    <a class="drawer-link" routerLink="/" routerLinkActive="active"
+       [routerLinkActiveOptions]="{exact: true}" (click)="mobileOpen=false">
+      <i class="bi bi-house"></i><span>Accueil</span>
+    </a>
+    <a class="drawer-link" routerLink="/app/client/catalogue" routerLinkActive="active" (click)="mobileOpen=false">
+      <i class="bi bi-grid"></i><span>Catalogue</span>
+    </a>
+    <a class="drawer-link drawer-cart" routerLink="/app/client/panier" routerLinkActive="active" (click)="mobileOpen=false">
+      <i class="bi bi-bag"></i>
+      <span>Panier</span>
+      <span class="drawer-cart-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+    </a>
+    <a class="drawer-link" routerLink="/app/client/commandes" routerLinkActive="active" (click)="mobileOpen=false">
+      <i class="bi bi-receipt"></i><span>Commandes</span>
+    </a>
+    <a class="drawer-link" routerLink="/app/client/reclamations" routerLinkActive="active" (click)="mobileOpen=false">
+      <i class="bi bi-chat-left-text"></i><span>Réclamations</span>
+    </a>
+    <a class="drawer-link" routerLink="/app/client/avis" routerLinkActive="active" (click)="mobileOpen=false">
+      <i class="bi bi-star"></i><span>Contact</span>
+    </a>
+    <a class="drawer-link" routerLink="/a-propos" routerLinkActive="active" (click)="mobileOpen=false">
+      <i class="bi bi-info-circle"></i><span>À propos</span>
+    </a>
+  </nav>
+
+  <!-- Avatar dans le drawer -->
+  <div class="drawer-user" *ngIf="user()">
+    <div class="drawer-avatar">{{ getInitials(user()?.email) }}</div>
+    <span class="drawer-email">{{ user()?.email }}</span>
+  </div>
+
+  <div class="drawer-footer">
+    <button class="drawer-logout" (click)="logout(); mobileOpen=false">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Déconnexion</span>
+    </button>
+  </div>
+
+</div>

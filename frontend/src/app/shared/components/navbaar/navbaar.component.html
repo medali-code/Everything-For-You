@@ -1,0 +1,60 @@
+<nav class="navbar" [class.scrolled]="isScrolled">
+  <div class="navbar-inner">
+
+    <!-- Brand (Left) -->
+    <a routerLink="/" class="brand" (click)="closeMenu()">
+      <img src="assets/everything.png" alt="Everything for You" class="brand-logo" style="height: 23%; width: 23%;;">
+    </a>
+
+    <!-- Center Navigation -->
+    <div class="nav-center">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" class="nav-link" (click)="closeMenu()">
+        <span class="nav-dot"></span>
+        Accueil
+      </a>
+      <a routerLink="/a-propos" routerLinkActive="active" class="nav-link" (click)="closeMenu()">
+        <span class="nav-dot"></span>
+        À propos
+      </a>
+      <a routerLink="/contact" routerLinkActive="active" class="nav-link" (click)="closeMenu()">
+        <span class="nav-dot"></span>
+        Contact
+      </a>
+    </div>
+
+    <!-- Auth Buttons (Right) -->
+    <div class="nav-actions">
+      <a routerLink="/auth/login" class="btn-login" (click)="closeMenu()">
+        Se connecter
+      </a>
+      <a routerLink="/auth/register" class="btn-register" (click)="closeMenu()">
+        S'inscrire
+        <span class="btn-register-arrow">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+    </div>
+
+    <!-- Mobile Hamburger -->
+    <button class="hamburger" (click)="toggleMenu()" [class.open]="isMenuOpen" aria-label="Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" [class.open]="isMenuOpen">
+    <a routerLink="/" class="mobile-nav-link" (click)="closeMenu()">Accueil</a>
+    <a routerLink="/a-propos" class="mobile-nav-link" (click)="closeMenu()">À propos</a>
+    <a routerLink="/contact" class="mobile-nav-link" (click)="closeMenu()">Contact</a>
+    <div class="mobile-divider"></div>
+    <a routerLink="/auth/login" class="mobile-btn-login" (click)="closeMenu()">Se connecter</a>
+    <a routerLink="/auth/register" class="mobile-btn-register" (click)="closeMenu()">S'inscrire</a>
+  </div>
+</nav>

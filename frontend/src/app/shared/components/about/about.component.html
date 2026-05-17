@@ -1,0 +1,152 @@
+@if (isLoggedIn()) {
+  <app-navbar></app-navbar>
+} @else {
+  <app-navbaar></app-navbaar>
+}
+
+<div class="about-container">
+
+  <!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+  <section class="hero">
+    <div class="hero__bg-lines">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="hero__eyebrow">
+      <span class="eyebrow-line"></span>
+      Notre Histoire
+      <span class="eyebrow-line"></span>
+    </div>
+    <h1 class="hero__title">
+      <em>Everything</em><br>
+      <span>For You</span>
+    </h1>
+    <p class="hero__subtitle">
+      Une maison de mode fondée sur la conviction que s'habiller<br>
+      est un acte d'expression, de liberté et d'élégance quotidienne.
+    </p>
+    <div class="hero__scroll-hint">
+      <span class="scroll-line"></span>
+      <span class="scroll-label">Découvrir</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ STATS ════════════════════════════ -->
+  <section class="stats">
+    <div class="stats__inner">
+      <div class="stat-item" *ngFor="let stat of stats">
+        <span class="stat-value">{{ stat.value }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ BRAND ════════════════════════════ -->
+  <section class="brand">
+    <div class="brand__layout">
+      <div class="brand__visual">
+        <div class="brand__frame">
+          <div class="brand__frame-inner">
+            <div class="brand__monogram">EFY</div>
+            <div class="brand__year">Est. 2018</div>
+          </div>
+          <div class="brand__corner brand__corner--tl"></div>
+          <div class="brand__corner brand__corner--tr"></div>
+          <div class="brand__corner brand__corner--bl"></div>
+          <div class="brand__corner brand__corner--br"></div>
+        </div>
+      </div>
+      <div class="brand__content">
+        <div class="section-tag">La Maison</div>
+        <h2 class="section-title">
+          Née d'une passion<br>pour l'élégance
+        </h2>
+        <div class="brand__divider"></div>
+        <p class="brand__text">
+          Everything For You est née en 2018 de la volonté de rendre la mode accessible
+          sans jamais sacrifier le style. Nous croyons que chaque personne mérite des vêtements
+          qui lui ressemblent — pensés, choisis et portés avec intention.
+        </p>
+        <p class="brand__text">
+          De la pièce intemporelle au statement audacieux, notre boutique réunit des collections
+          pensées pour s'adapter à chaque moment de vie, chaque humeur, chaque version de vous.
+        </p>
+        @if (isLoggedIn()) {
+          <a class="btn-ghost" routerLink="/app/client/catalogue">Voir nos collections →</a>
+        } @else {
+          <a class="btn-ghost" routerLink="/auth/login">Voir nos collections →</a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ MISSION ══════════════════════════ -->
+  <section class="mission">
+    <div class="mission__inner">
+      <div class="mission__label">Notre Mission</div>
+      <blockquote class="mission__quote">
+        « Offrir une expérience mode qui allie esthétique, qualité et accessibilité —
+        pour que chacun puisse s'habiller avec confiance et caractère. »
+      </blockquote>
+      <div class="mission__author">— Everything For You, 2018</div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ VALUES ═══════════════════════════ -->
+  <section class="values">
+    <div class="values__header">
+      <div class="section-tag">Ce qui nous guide</div>
+      <h2 class="section-title">Nos Valeurs</h2>
+    </div>
+    <div class="values__grid">
+      <div class="value-card" *ngFor="let val of values; let i = index">
+        <div class="value-card__number">0{{ i + 1 }}</div>
+        <div class="value-card__icon">{{ val.icon }}</div>
+        <h3 class="value-card__title">{{ val.title }}</h3>
+        <p class="value-card__desc">{{ val.description }}</p>
+        <div class="value-card__line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ TEAM ═════════════════════════════ -->
+  <section class="team">
+    <div class="team__header">
+      <div class="section-tag">Les Visages</div>
+      <h2 class="section-title">Notre Équipe</h2>
+      <p class="team__intro">
+        Une équipe passionnée, unie par l'amour du beau et le souci du détail.
+      </p>
+    </div>
+    <div class="team__grid">
+      <div class="team-card" *ngFor="let member of team">
+        <div class="team-card__avatar" [style.border-color]="member.accent">
+          <span class="team-card__initials">{{ member.initials }}</span>
+          <div class="team-card__glow" [style.background]="member.accent"></div>
+        </div>
+        <div class="team-card__info">
+          <h3 class="team-card__name">{{ member.name }}</h3>
+          <span class="team-card__role">{{ member.role }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ CTA ══════════════════════════════ -->
+  <section class="cta">
+    <div class="cta__inner">
+      <div class="cta__ornament">✦</div>
+      <h2 class="cta__title">Prêt(e) à trouver votre style ?</h2>
+      <p class="cta__sub">Explorez nos collections et laissez la mode vous raconter.</p>
+      <div class="cta__actions">
+        @if (isLoggedIn()) {
+          <a class="btn-primary" routerLink="/app/client/catalogue">Découvrir la boutique</a>
+        } @else {
+          <a class="btn-primary" routerLink="/auth/login">Découvrir la boutique</a>
+        }
+        <a class="btn-outline" routerLink="/contact">Nous contacter</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+<app-footer></app-footer>

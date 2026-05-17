@@ -1,0 +1,135 @@
+<div class="orders-shell">
+
+  <!-- HEADER -->
+  <header class="orders-header">
+    <div class="orders-header-inner">
+      <div class="orders-eyebrow">Tableau de bord vendeur</div>
+      <h1 class="orders-title">Suivi des Commandes</h1>
+      <p class="orders-subtitle">Gérez le statut des commandes de vos clients en temps réel</p>
+    </div>
+    <div class="orders-stats" *ngIf="!loading()">
+      <div class="stat-pill">
+        <span class="stat-dot stat-dot--wait"></span>
+        <span class="stat-val">{{ countByStatus('en_attente') }}</span>
+        <span class="stat-lbl">En attente</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-dot stat-dot--ship"></span>
+        <span class="stat-val">{{ countByStatus('expediee') }}</span>
+        <span class="stat-lbl">Expédiées</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-dot stat-dot--done"></span>
+        <span class="stat-val">{{ countByStatus('livree') }}</span>
+        <span class="stat-lbl">Livrées</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="orders-rule"></div>
+
+  <!-- ALERTS -->
+  <div class="alert-bar alert-bar--ok" *ngIf="successMsg()">
+    <span class="alert-dot-ok">✓</span> {{ successMsg() }}
+  </div>
+  <div class="alert-bar alert-bar--err" *ngIf="errorMsg()">
+    <span class="alert-dot-err">!</span> {{ errorMsg() }}
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" *ngIf="loading()">
+    <div class="load-ring"></div>
+    <p>Chargement des commandes</p>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap" *ngIf="!loading()">
+
+    <div class="empty-state" *ngIf="activeCommandes().length === 0">
+      <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+      <h3>Aucune commande active</h3>
+      <p>Les commandes annulées sont masquées automatiquement.</p>
+    </div>
+
+    <table class="orders-table" *ngIf="activeCommandes().length > 0">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Date</th>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Statut</th>
+          <th class="th-action">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of activeCommandes(); let i = index"
+            class="order-row"
+            [class.row--locked]="isLocked(c.statut)"
+            [style.animation-delay]="(i * 0.04) + 's'">
+
+          <td class="td-ref">
+            <span class="ref-tag">#{{ (c._id ?? c.id).slice(0,8).toUpperCase() }}</span>
+          </td>
+
+          <td class="td-date">
+            {{ c.date ? (c.date | date:'dd MMM yyyy') : '—' }}
+          </td>
+
+          <td class="td-client">
+            <div class="client-chip">
+              <div class="client-avatar">{{ getInitials(c) }}</div>
+              <span>{{ getClientNom(c) }}</span>
+            </div>
+          </td>
+
+          <td class="td-amount">
+            {{ c.montant | number:'1.2-2' }} <em>DT</em>
+          </td>
+
+          <td class="td-status">
+            <div class="status-pill" [ngClass]="'status-pill--' + c.statut">
+              <span class="status-dot"></span>
+              {{ getStatutLabel(c.statut) }}
+            </div>
+          </td>
+
+          <td class="td-action">
+            <!-- CONFIRMÉE : verrouillée -->
+            <div class="locked-badge" *ngIf="isLocked(c.statut)">
+              <i class="bi bi-lock-fill"></i> Verrouillé
+            </div>
+
+            <!-- LIVRÉE : retour client vers confirmée -->
+            <button class="btn-return"
+                    *ngIf="c.statut === 'livree'"
+                    (click)="updateStatut(c._id ?? c.id, 'confirmee')">
+              <i class="bi bi-arrow-counterclockwise"></i> Retour client
+            </button>
+
+            <!-- EN ATTENTE : confirmer ou annuler -->
+            <div class="action-group" *ngIf="c.statut === 'en_attente'">
+              <button class="btn-act btn-act--confirm"
+                      (click)="updateStatut(c._id ?? c.id, 'confirmee')">
+                <i class="bi bi-check-lg"></i> Confirmer
+              </button>
+              <button class="btn-act btn-act--cancel"
+                      (click)="updateStatut(c._id ?? c.id, 'annulee')">
+                <i class="bi bi-x-lg"></i> Annuler
+              </button>
+            </div>
+
+            <!-- EXPÉDIÉE : marquer livrée -->
+            <button class="btn-act btn-act--deliver"
+                    *ngIf="c.statut === 'expediee'"
+                    (click)="updateStatut(c._id ?? c.id, 'livree')">
+              <i class="bi bi-box-seam"></i> Marquer livrée
+            </button>
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>

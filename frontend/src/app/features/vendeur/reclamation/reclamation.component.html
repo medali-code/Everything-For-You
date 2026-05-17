@@ -1,0 +1,364 @@
+<div class="vr-page fade-in">
+
+  <!-- ── En-tête ──────────────────────────────────────── -->
+  <div class="vr-header mb-4">
+    <div>
+      <h4 class="vr-title mb-1">Réclamations</h4>
+      <p class="text-muted small mb-0">Gérez les réclamations liées à vos produits</p>
+    </div>
+  </div>
+
+  <!-- ── Alertes ──────────────────────────────────────── -->
+  @if (successMsg()) {
+    <div class="alert alert-success d-flex align-items-center gap-2 small py-2 mb-3 fade-alert">
+      <i class="bi bi-check-circle-fill"></i>{{ successMsg() }}
+    </div>
+  }
+  @if (errorMsg()) {
+    <div class="alert alert-danger d-flex align-items-center gap-2 small py-2 mb-3 fade-alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>{{ errorMsg() }}
+    </div>
+  }
+
+  <!-- ── Statistiques ─────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="vr-stats mb-4">
+      <div class="vr-stat">
+        <span class="vr-stat-value">{{ stats().total }}</span>
+        <span class="vr-stat-label">Total</span>
+      </div>
+      <div class="vr-stat vr-stat--warning">
+        <i class="bi bi-hourglass-split vr-stat-icon"></i>
+        <span class="vr-stat-value">{{ stats().attente }}</span>
+        <span class="vr-stat-label">En attente</span>
+      </div>
+      <div class="vr-stat vr-stat--info">
+        <i class="bi bi-arrow-repeat vr-stat-icon"></i>
+        <span class="vr-stat-value">{{ stats().enCours }}</span>
+        <span class="vr-stat-label">En cours</span>
+      </div>
+      <div class="vr-stat vr-stat--success">
+        <i class="bi bi-check-circle vr-stat-icon"></i>
+        <span class="vr-stat-value">{{ stats().resolues }}</span>
+        <span class="vr-stat-label">Résolues</span>
+      </div>
+      <!-- ✅ Stat rejetées toujours visible avec chiffre exact -->
+      <div class="vr-stat vr-stat--danger">
+        <i class="bi bi-x-circle vr-stat-icon"></i>
+        <span class="vr-stat-value">{{ stats().rejetees }}</span>
+        <span class="vr-stat-label">Rejetées</span>
+      </div>
+    </div>
+  }
+
+  <!-- ── Filtres + Recherche ──────────────────────────── -->
+  @if (!loading()) {
+    <div class="vr-toolbar mb-3">
+      <div class="vr-filters">
+        @for (s of statuts; track s.value) {
+          <button
+            class="vr-filter-btn"
+            [class.active]="filterStatut() === s.value"
+            (click)="setFilter(s.value)">
+            {{ s.label }}
+            @if (s.value === 'tous') {
+              <!-- ✅ Total dans filtre = sans les rejetées -->
+              <span class="vr-filter-count">{{ stats().total - stats().rejetees }}</span>
+            }
+            @if (s.value === 'en attente') {
+              <span class="vr-filter-count vr-filter-count--warning">{{ stats().attente }}</span>
+            }
+          </button>
+        }
+      </div>
+      <div class="vr-search">
+        <i class="bi bi-search vr-search-icon"></i>
+        <input
+          type="text"
+          class="vr-search-input"
+          placeholder="Rechercher client, produit..."
+          (input)="onSearch($event)">
+      </div>
+    </div>
+  }
+
+  <!-- ── Chargement ───────────────────────────────────── -->
+  @if (loading()) {
+    <div class="vr-loading">
+      <div class="spinner-border text-primary" style="width:2rem;height:2rem;"></div>
+      <span class="text-muted small">Chargement des réclamations...</span>
+    </div>
+  }
+
+  <!-- ── Tableau ──────────────────────────────────────── -->
+  @if (!loading()) {
+    <div class="vr-table-card">
+      <div class="table-responsive">
+        <table class="table vr-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Référence</th>
+              <th>Client</th>
+              <th>Produit</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th class="text-center pe-4">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (filtered().length === 0) {
+              <tr>
+                <td colspan="7" class="vr-empty-row">
+                  <div class="vr-empty">
+                    <div class="vr-empty-icon">
+                      <i class="bi bi-chat-square-text"></i>
+                    </div>
+                    <p class="fw-semibold mb-1">Aucune réclamation</p>
+                    <p class="text-muted small mb-0">
+                      {{ searchQuery() || filterStatut() !== 'tous'
+                        ? 'Aucun résultat pour ces filtres.'
+                        : 'Aucune réclamation liée à vos produits pour l\'instant.' }}
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            }
+
+            @for (r of filtered(); track getFullId(r)) {
+              <tr
+                class="vr-row"
+                [class.vr-row--selected]="selectedId() === getFullId(r)"
+                (click)="openDetail(r)">
+
+                <!-- Ref -->
+                <td class="ps-4">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="vr-ref-dot" [ngClass]="'vr-ref-dot--' + getStatutConfig(r).color"></div>
+                    <span class="vr-ref">#{{ getId(r) }}</span>
+                  </div>
+                </td>
+
+                <!-- Client -->
+                <td>
+                  @if (r.client) {
+                    <div class="vr-client">
+                      <div class="vr-avatar">{{ r.client.nom.charAt(0).toUpperCase() }}</div>
+                      <div>
+                        <div class="vr-client-nom">{{ r.client.nom }}</div>
+                        <div class="vr-client-email">{{ r.client.email }}</div>
+                      </div>
+                    </div>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+
+                <!-- Produit -->
+                <td>
+                  @if (r.produit) {
+                    <div class="d-flex align-items-center gap-2">
+                      @if (r.produit.image) {
+                        <img [src]="r.produit.image" [alt]="r.produit.nom" class="vr-produit-img">
+                      }
+                      <span class="vr-produit-nom">{{ r.produit.nom }}</span>
+                    </div>
+                  } @else {
+                    <span class="text-muted small">—</span>
+                  }
+                </td>
+
+                <!-- Description -->
+                <td class="vr-description-cell">
+                  <span class="vr-description">{{ r.description }}</span>
+                </td>
+
+                <!-- Date -->
+                <td class="vr-date-cell">
+                  @if (getDate(r)) {
+                    <span class="vr-date">{{ getDate(r) | date:'dd/MM/yyyy' }}</span>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+
+                <!-- Statut badge -->
+                <td>
+                  <span class="vr-badge" [ngClass]="'vr-badge--' + getStatutConfig(r).color">
+                    <i class="bi me-1" [ngClass]="getStatutConfig(r).icon"></i>
+                    {{ getStatutConfig(r).label }}
+                  </span>
+                </td>
+
+                <!-- Action -->
+                <td class="text-center pe-4" (click)="$event.stopPropagation()">
+                  <div class="vr-select-wrapper">
+                    @if (isUpdating(r)) {
+                      <div class="vr-select-loading">
+                        <span class="spinner-border spinner-border-sm text-primary"></span>
+                      </div>
+                    } @else if (!peutChanger(getStatut(r))) {
+                      <span class="vr-locked-badge" [ngClass]="'vr-locked--' + getStatutConfig(r).color">
+                        <i class="bi bi-lock-fill me-1"></i>
+                        {{ getStatutConfig(r).label }}
+                      </span>
+                    } @else {
+                      <select
+                        class="vr-select"
+                        [value]="getStatut(r)"
+                        (change)="updateStatut(getFullId(r), $any($event.target).value)">
+                        <option [value]="getStatut(r)" disabled selected>
+                          {{ getStatutConfig(r).label }}
+                        </option>
+                        @for (transition of getTransitionsAutorisees(getStatut(r)); track transition) {
+                          <option [value]="transition">
+                            @switch (transition) {
+                              @case ('en cours')  { → En cours   }
+                              @case ('resolue')   { → Résolue    }
+                              @case ('rejetee')   { → Rejetée    }
+                              @case ('en attente'){ → En attente }
+                            }
+                          </option>
+                        }
+                      </select>
+                    }
+                  </div>
+                </td>
+
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Résumé résultats -->
+    @if (filtered().length > 0) {
+      <p class="text-muted small mt-2 mb-0 text-end">
+        {{ filtered().length }} réclamation{{ filtered().length > 1 ? 's' : '' }}
+        affichée{{ filtered().length > 1 ? 's' : '' }}
+      </p>
+    }
+  }
+
+  <!-- ── Panneau détail ────────────────────────────────── -->
+  @if (selected()) {
+    <div class="vr-overlay" (click)="closeDetail()">
+      <div class="vr-panel" (click)="$event.stopPropagation()">
+
+        <div class="vr-panel-header">
+          <div>
+            <span class="text-muted small d-block">Référence</span>
+            <h6 class="fw-bold mb-0">#{{ getId(selected()!) }}</h6>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="vr-badge" [ngClass]="'vr-badge--' + getStatutConfig(selected()!).color">
+              <i class="bi me-1" [ngClass]="getStatutConfig(selected()!).icon"></i>
+              {{ getStatutConfig(selected()!).label }}
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" (click)="closeDetail()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="vr-panel-body">
+
+          <!-- Client -->
+          @if (selected()!.client) {
+            <div class="vr-detail-section">
+              <label class="vr-detail-label">Client</label>
+              <div class="d-flex align-items-center gap-3">
+                <div class="vr-avatar vr-avatar--lg">
+                  {{ selected()!.client!.nom.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <div class="fw-semibold">{{ selected()!.client!.nom }}</div>
+                  <div class="text-muted small">{{ selected()!.client!.email }}</div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Produit -->
+          @if (selected()!.produit) {
+            <div class="vr-detail-section">
+              <label class="vr-detail-label">Produit concerné</label>
+              <div class="d-flex align-items-center gap-2">
+                @if (selected()!.produit!.image) {
+                  <img
+                    [src]="selected()!.produit!.image"
+                    [alt]="selected()!.produit!.nom"
+                    class="vr-detail-produit-img">
+                }
+                <span class="fw-semibold small">{{ selected()!.produit!.nom }}</span>
+              </div>
+            </div>
+          }
+
+          <!-- Description -->
+          <div class="vr-detail-section">
+            <label class="vr-detail-label">Description</label>
+            <p class="vr-detail-value">{{ selected()!.description }}</p>
+          </div>
+
+          <!-- Date -->
+          @if (getDate(selected()!)) {
+            <div class="vr-detail-section">
+              <label class="vr-detail-label">Date de soumission</label>
+              <p class="vr-detail-value mb-0">
+                {{ getDate(selected()!) | date:'dd MMMM yyyy à HH:mm' }}
+              </p>
+            </div>
+          }
+
+          <!-- Réponse admin -->
+          @if (selected()!.reponseAdmin) {
+            <div class="vr-detail-section vr-detail-section--response">
+              <label class="vr-detail-label">
+                <i class="bi bi-shield-check me-1 text-success"></i>Réponse de l'équipe
+              </label>
+              <p class="vr-detail-value mb-0">{{ selected()!.reponseAdmin }}</p>
+            </div>
+          }
+
+          <!-- Modifier le statut -->
+          <div class="vr-detail-section">
+            <label class="vr-detail-label">Modifier le statut</label>
+            @if (!peutChanger(getStatut(selected()!))) {
+              <div class="vr-final-state">
+                <i class="bi bi-lock-fill me-2"></i>
+                Ce dossier est
+                <strong>{{ getStatutConfig(selected()!).label }}</strong>
+                — aucune modification possible.
+              </div>
+            } @else {
+              <div class="d-flex gap-2 flex-wrap">
+                @for (transition of getTransitionsAutorisees(getStatut(selected()!)); track transition) {
+                  <button
+                    class="btn btn-sm vr-statut-btn"
+                    [class.vr-statut-btn--cours]="transition === 'en cours'"
+                    [class.vr-statut-btn--resolue]="transition === 'resolue'"
+                    [class.vr-statut-btn--rejetee]="transition === 'rejetee'"
+                    [disabled]="isUpdating(selected()!)"
+                    (click)="updateStatut(getFullId(selected()!), transition)">
+                    @if (isUpdating(selected()!)) {
+                      <span class="spinner-border spinner-border-sm me-1"></span>
+                    }
+                    @switch (transition) {
+                      @case ('en cours') { <i class="bi bi-arrow-repeat me-1"></i> Passer en cours }
+                      @case ('resolue')  { <i class="bi bi-check-circle me-1"></i> Marquer résolue }
+                      @case ('rejetee')  { <i class="bi bi-x-circle me-1"></i> Rejeter }
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

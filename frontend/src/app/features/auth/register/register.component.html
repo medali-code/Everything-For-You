@@ -1,0 +1,254 @@
+<app-navbaar></app-navbaar>
+
+<div class="auth-page">
+
+  <!-- ══ LEFT PANEL ══════════════════════════════════════════════════════════ -->
+  <div class="left-panel d-none d-lg-flex">
+    <div class="lp-noise"></div>
+    <div class="lp-glow lp-glow-1"></div>
+    <div class="lp-glow lp-glow-2"></div>
+
+    <div class="lp-content">
+      <div class="lp-logo-wrap">
+        <img src="assets/icone.png" alt="Logo" class="lp-logo-img"/>
+      </div>
+
+      <div class="lp-headline">
+        <span class="lp-eyebrow">Rejoignez-nous</span>
+        <h1>Créez votre<br/><em>compte</em></h1>
+        <p>Accédez à des milliers de produits livrés rapidement partout en Tunisie.</p>
+      </div>
+
+      <!-- Progress steps -->
+      <div class="lp-steps">
+        <div class="lp-step-item" [class.active]="step() === 'form'" [class.done]="step() === 'verify'">
+          <div class="step-num">
+            @if (step() === 'verify') { <i class="bi bi-check-lg"></i> } @else { 1 }
+          </div>
+          <div class="step-body">
+            <strong>Vos informations</strong>
+            <span>Nom, email, mot de passe</span>
+          </div>
+        </div>
+        <div class="step-connector" [class.done]="step() === 'verify'"></div>
+        <div class="lp-step-item" [class.active]="step() === 'verify'">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Activation du compte</strong>
+            <span>Code envoyé par email</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-pills">
+        <div class="lp-pill"><i class="bi bi-truck"></i> Livraison rapide</div>
+        <div class="lp-pill"><i class="bi bi-shield-check"></i> Paiement sécurisé</div>
+        <div class="lp-pill"><i class="bi bi-bag-check"></i> Retours faciles</div>
+        <div class="lp-pill"><i class="bi bi-headset"></i> Support 24/7</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL ═════════════════════════════════════════════════════════ -->
+  <div class="right-panel">
+
+    <!-- ── STEP 1: Registration form ──────────────────────────────────────── -->
+    @if (step() === 'form') {
+      <div class="auth-card">
+
+        <div class="mobile-logo d-flex d-lg-none">
+          <img src="assets/icone.png" alt="Logo"/><span>Everything For You</span>
+        </div>
+
+        <div class="card-header">
+          <h2>Créer un compte</h2>
+          <p>Quelques secondes et c'est parti</p>
+        </div>
+
+        @if (erreur()) {
+          <div class="alert-box err"><i class="bi bi-exclamation-circle-fill"></i><span>{{ erreur() }}</span></div>
+        }
+
+        <form (ngSubmit)="onSubmit()" novalidate>
+
+          <!-- Role selector -->
+          <div class="field-group">
+            <label class="field-label">Je suis un</label>
+            <div class="role-selector">
+              <button type="button" class="role-btn" [class.active]="form.role === 'client'" (click)="setRole('client')">
+                <span class="role-ico"><i class="bi bi-person-fill"></i></span>
+                <span class="role-body"><strong>Client</strong><em>Je fais des achats</em></span>
+              </button>
+              <button type="button" class="role-btn" [class.active]="form.role === 'vendeur'" (click)="setRole('vendeur')">
+                <span class="role-ico"><i class="bi bi-bag-fill"></i></span>
+                <span class="role-body"><strong>Vendeur</strong><em>Je vends des produits</em></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nom + Email -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label">Nom complet</label>
+              <div class="field-wrap">
+                <i class="bi bi-person field-ico"></i>
+                <input type="text" name="nom" class="field-input" [(ngModel)]="form.nom" placeholder="Votre nom complet"/>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Adresse email</label>
+              <div class="field-wrap">
+                <i class="bi bi-envelope field-ico"></i>
+                <input type="email" name="email" class="field-input" [(ngModel)]="form.email" placeholder="vous@exemple.com"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tel + Adresse (vendeur only) -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label">Téléphone</label>
+              <div class="field-wrap">
+                <i class="bi bi-telephone field-ico"></i>
+                <input type="tel" name="tel" class="field-input" [(ngModel)]="form.tel" placeholder="+216 XX XXX XXX"/>
+              </div>
+            </div>
+            @if (isVendeur) {
+              <div class="field-group">
+                <label class="field-label">Adresse <span class="req">*</span></label>
+                <div class="field-wrap">
+                  <i class="bi bi-geo-alt field-ico"></i>
+                  <input type="text" name="adresse" class="field-input" [(ngModel)]="form.adresse" placeholder="Votre adresse complète"/>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Passwords -->
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label">Mot de passe</label>
+              <div class="field-wrap">
+                <i class="bi bi-lock field-ico"></i>
+                <input [type]="showPassword() ? 'text' : 'password'" name="mdp" class="field-input"
+                  [(ngModel)]="form.mdp" placeholder="Min. 6 caractères"/>
+                <button type="button" class="eye-btn" (click)="togglePassword()" tabindex="-1">
+                  <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+                </button>
+              </div>
+              @if (form.mdp) {
+                <div class="pwd-strength">
+                  <div class="pwd-bars">
+                    @for (i of [0,1,2,3]; track i) {
+                      <div class="pwd-bar"
+                        [style.background]="i < passwordStrength().score ? passwordStrength().color : '#e2e8f0'"></div>
+                    }
+                  </div>
+                  <span [style.color]="passwordStrength().color" style="font-size:11px;font-weight:700;">
+                    {{ passwordStrength().label }}
+                  </span>
+                </div>
+              }
+            </div>
+            <div class="field-group">
+              <label class="field-label">Confirmer</label>
+              <div class="field-wrap">
+                <i class="bi bi-lock-fill field-ico"></i>
+                <input [type]="showConfirm() ? 'text' : 'password'" name="confirmMdp" class="field-input"
+                  [(ngModel)]="confirmMdp" placeholder="Répétez le mot de passe"/>
+                <button type="button" class="eye-btn" (click)="toggleConfirm()" tabindex="-1">
+                  <i class="bi" [class.bi-eye]="!showConfirm()" [class.bi-eye-slash]="showConfirm()"></i>
+                </button>
+              </div>
+              @if (confirmMdp && form.mdp !== confirmMdp) {
+                <p class="field-hint err-hint"><i class="bi bi-x-circle"></i> Mots de passe différents</p>
+              }
+              @if (confirmMdp && form.mdp === confirmMdp && form.mdp) {
+                <p class="field-hint ok-hint"><i class="bi bi-check-circle"></i> Identiques</p>
+              }
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" [disabled]="loading()">
+            @if (loading()) { <span class="spinner"></span><span>Création en cours…</span> }
+            @else { <i class="bi bi-person-plus-fill"></i><span>Créer mon compte</span> }
+          </button>
+        </form>
+
+        <div class="card-footer-link">
+          <p>Déjà un compte ? <a routerLink="/auth/login">Se connecter <i class="bi bi-arrow-right"></i></a></p>
+        </div>
+      </div>
+    }
+
+    <!-- ── STEP 2: Email verification ─────────────────────────────────────── -->
+    @if (step() === 'verify') {
+      <div class="auth-card verify-card">
+
+        <div class="otp-envelope-anim">
+          <i class="bi bi-envelope-open-heart"></i>
+        </div>
+
+        <div class="card-header">
+          <h2>Vérifiez votre email</h2>
+          <p>
+            Un code à <strong>6 chiffres</strong> a été envoyé à<br/>
+            <span class="otp-email-badge">{{ registeredEmail() }}</span>
+          </p>
+        </div>
+
+        @if (erreur()) {
+          <div class="alert-box err"><i class="bi bi-exclamation-circle-fill"></i><span>{{ erreur() }}</span></div>
+        }
+        @if (success()) {
+          <div class="alert-box ok"><i class="bi bi-check-circle-fill"></i><span>{{ success() }}</span></div>
+        }
+
+        <form (ngSubmit)="onVerify()" novalidate>
+          <div class="field-group">
+            <label class="field-label" style="text-align:center">Code d'activation</label>
+            <div class="field-wrap">
+              <i class="bi bi-key field-ico"></i>
+              <input type="text" name="code" class="field-input otp-input"
+                [ngModel]="verificationCode"
+                (input)="onOtpInput($event)"
+                placeholder="_ _ _ _ _ _"
+                maxlength="6" inputmode="numeric"
+                autocomplete="one-time-code"/>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" [disabled]="loading() || verificationCode.length < 6">
+            @if (loading()) { <span class="spinner"></span><span>Activation…</span> }
+            @else { <i class="bi bi-shield-check"></i><span>Activer mon compte</span> }
+          </button>
+        </form>
+
+        <div class="otp-resend">
+          <span>Pas reçu le code ?</span>
+          @if (resendTimer() > 0) {
+            <span class="resend-timer">Renvoyer dans {{ resendTimer() }}s</span>
+          } @else {
+            <button type="button" class="resend-btn" (click)="resendCode()">
+              <i class="bi bi-arrow-clockwise"></i> Renvoyer
+            </button>
+          }
+        </div>
+
+        <p class="otp-hint">
+          <i class="bi bi-info-circle"></i>
+          Vérifiez aussi vos spams. Code valable <strong>10 minutes</strong>.
+        </p>
+
+        <div class="card-footer-link" style="margin-top:16px">
+          <button type="button" class="btn-back-mode" (click)="goBackToForm()">
+            <i class="bi bi-arrow-left"></i> Modifier mes informations
+          </button>
+        </div>
+      </div>
+    }
+
+  </div>
+</div>
+
+<app-footer></app-footer>

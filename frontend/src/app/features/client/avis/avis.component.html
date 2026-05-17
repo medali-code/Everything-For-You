@@ -1,0 +1,276 @@
+<!-- ══════════════════════════════════════════════════
+     HERO HEADER
+══════════════════════════════════════════════════ -->
+<section class="avis-hero">
+  <div class="hero-noise" aria-hidden="true"></div>
+  <div class="hero-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-eyebrow">
+        <span class="eyebrow-pip"></span>
+        Everything For You
+        <span class="eyebrow-pip"></span>
+      </span>
+      <h1 class="hero-title">
+        Ce que vous<br>
+        <em>pensez</em> compte
+      </h1>
+      <br>
+      <p class="hero-desc">
+        Vos avis guident d'autres acheteurs et nous aident
+        à améliorer chaque détail de votre expérience.
+      </p>
+    </div>
+
+    <div class="hero-stats" aria-label="Statistiques avis">
+      <div class="stat-card">
+        <span class="stat-num">4.8</span>
+        <span class="stat-stars" aria-label="4.8 étoiles sur 5">★★★★★</span>
+        <span class="stat-label">Note moyenne</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-card">
+        <span class="stat-num">2 400+</span>
+        <span class="stat-label">Avis vérifiés</span>
+      </div>
+      <div class="stat-sep" aria-hidden="true"></div>
+      <div class="stat-card">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">Satisfaction</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll" aria-hidden="true">
+    <span class="scroll-line"></span>
+    <span class="scroll-label">Partager</span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     BODY — two-column
+══════════════════════════════════════════════════ -->
+<div class="avis-body">
+
+  <!-- ── LEFT : trust ── -->
+  <aside class="trust-col">
+
+    <p class="trust-tag">
+      <span class="section-num">01</span>Pourquoi partager ?
+    </p>
+
+    <ul class="trust-list" role="list">
+      <li class="trust-item">
+        <div class="trust-icon" aria-hidden="true">◈</div>
+        <div class="trust-text">
+          <strong>Aide la communauté</strong>
+          <span>Votre expérience oriente les prochains acheteurs.</span>
+        </div>
+      </li>
+      <li class="trust-item">
+        <div class="trust-icon" aria-hidden="true">◎</div>
+        <div class="trust-text">
+          <strong>Améliore nos services</strong>
+          <span>Chaque retour est lu par notre équipe.</span>
+        </div>
+      </li>
+      <li class="trust-item">
+        <div class="trust-icon" aria-hidden="true">✦</div>
+        <div class="trust-text">
+          <strong>Modération humaine</strong>
+          <span>Votre avis est validé sous 24h.</span>
+        </div>
+      </li>
+    </ul>
+
+    <!-- 3D testimonial card -->
+    <div class="testi-card">
+      <div class="testi-stars" aria-label="5 étoiles" aria-hidden="true">★★★★★</div>
+      <blockquote class="testi-quote">
+        "Livraison rapide, produits conformes. Je recommande
+        sans hésiter à toute ma famille !"
+      </blockquote>
+      <div class="testi-author">
+        <span class="testi-avatar" aria-hidden="true">S</span>
+        <div>
+          <p class="testi-name">Sarra B.</p>
+          <p class="testi-date">Client vérifié · Mars 2025</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust-badge">
+      <span class="trust-badge-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z"
+                stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      Données protégées — RGPD conforme
+    </div>
+
+  </aside>
+
+  <!-- ── RIGHT : form / success ── -->
+  <main class="form-col">
+
+    <!-- SUCCESS -->
+    <div class="success-panel" *ngIf="submitted" role="status" aria-live="polite">
+      <div class="success-bg-text" aria-hidden="true">Merci</div>
+
+      <div class="success-ring">
+        <div class="success-ring-inner">
+          <span class="success-icon" aria-hidden="true">✦</span>
+        </div>
+      </div>
+
+      <div class="success-stars" [attr.aria-label]="'Note : ' + rating + ' étoile(s)'">
+        <span *ngFor="let s of stars" class="sstar" [class.lit]="s <= rating" aria-hidden="true">★</span>
+      </div>
+
+      <h2 class="success-title">Avis publié !</h2>
+      <p class="success-desc">
+        Merci <strong>{{ userName }}</strong>.
+        Votre avis sera affiché après validation par notre équipe sous 24h.
+      </p>
+
+      <button class="btn-reset" type="button" (click)="resetForm()">
+        <span>Laisser un autre avis</span>
+        <span class="btn-reset-icon" aria-hidden="true">↺</span>
+      </button>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="form-card" *ngIf="!submitted">
+      <div class="form-card-accent" aria-hidden="true"></div>
+
+      <header class="form-header">
+        <span class="form-tag">
+          <span class="section-num">02</span>Votre avis
+        </span>
+        <h2 class="form-title">Partagez votre <em>expérience</em></h2>
+      </header>
+
+      <!-- User badge -->
+      <div class="user-badge" role="status">
+        <div class="user-avatar-wrap">
+          <div class="user-avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+          <span class="user-online" aria-hidden="true"></span>
+        </div>
+        <div class="user-info">
+          <p class="user-name">{{ userName }}</p>
+          <p class="user-email">{{ userEmail }}</p>
+        </div>
+        <span class="user-verified" aria-label="Client vérifié">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          Vérifié
+        </span>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- ★ NOTE ★ -->
+        <fieldset class="field-group rating-fieldset">
+          <legend>
+            <span class="field-num">1</span>
+            Note <span class="required" aria-label="obligatoire">*</span>
+          </legend>
+
+          <div class="star-track">
+            <button
+              type="button"
+              class="star-btn"
+              *ngFor="let star of stars"
+              [class.active]="starState(star) === 'full'"
+              (click)="setRating(star)"
+              (mouseenter)="setHovered(star)"
+              (mouseleave)="clearHovered()"
+              [attr.aria-label]="star + ' étoile(s)'"
+              [attr.aria-pressed]="star <= rating">
+              ★
+            </button>
+          </div>
+
+          <p class="rating-label" *ngIf="rating > 0" aria-live="polite">
+            <span class="rating-pip" aria-hidden="true"></span>
+            {{ ratingLabels[rating] }}
+          </p>
+        </fieldset>
+
+        <!-- MESSAGE -->
+        <div class="field-group">
+          <label for="avis-msg" class="field-label">
+            <span class="field-num">2</span>
+            Message <span class="required" aria-label="obligatoire">*</span>
+          </label>
+
+          <div class="textarea-shell"
+               [class.is-focused]="messageFocused"
+               [class.is-limit]="charCount >= maxChars">
+            <textarea
+              id="avis-msg"
+              name="message"
+              rows="5"
+              [(ngModel)]="message"
+              (ngModelChange)="onMessageChange()"
+              (focus)="messageFocused = true"
+              (blur)="messageFocused = false"
+              [maxlength]="maxChars"
+              placeholder="Décrivez votre expérience avec Everything For You…"
+              aria-required="true">
+            </textarea>
+            <div class="textarea-foot">
+              <span class="char-bar">
+                <span class="char-fill"
+                      [style.width.%]="(charCount / maxChars) * 100"
+                      [class.warn]="charCount > maxChars * 0.8">
+                </span>
+              </span>
+              <span class="char-count"
+                    [class.warn]="charCount > maxChars * 0.8"
+                    aria-live="polite">
+                {{ charCount }}&thinsp;/&thinsp;{{ maxChars }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ERROR -->
+        <div class="error-banner" *ngIf="error" role="alert">
+          <span class="error-pip" aria-hidden="true"></span>
+          {{ error }}
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="form-foot">
+          <p class="form-note">* Champs obligatoires</p>
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="loading || !message.trim() || !rating"
+            [attr.aria-busy]="loading">
+            <span class="btn-face" *ngIf="!loading">
+              <span class="btn-label">Publier mon avis</span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </span>
+            <span class="btn-spinner" *ngIf="loading" aria-label="Envoi en cours…"></span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+</div>

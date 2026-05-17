@@ -1,0 +1,96 @@
+<footer class="footer">
+  <!-- Decorative top border -->
+  <div class="footer-ribbon">
+    <span class="ribbon-dot" *ngFor="let dot of [1,2,3,4,5,6,7,8,9,10]"></span>
+  </div>
+
+  <div class="footer-inner">
+
+    <!-- Brand Column -->
+    <div class="footer-brand">
+      <div class="brand-logo">
+        <span class="logo-icon">✦</span>
+        <div class="brand-text">
+          <span class="brand-name">Everything</span>
+          <span class="brand-sub">for you</span>
+        </div>
+      </div>
+      <p class="brand-tagline">
+        Curated with intention. Delivered with care. Your world, beautifully stocked.
+      </p>
+      <div class="social-links">
+        <a href="#" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="Pinterest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.03-2.83.19-.77 1.27-5.37 1.27-5.37s-.32-.65-.32-1.61c0-1.51.88-2.64 1.96-2.64.93 0 1.38.7 1.38 1.53 0 .93-.59 2.33-.9 3.63-.26 1.08.53 1.96 1.59 1.96 1.91 0 3.19-2.46 3.19-5.38 0-2.22-1.5-3.87-4.2-3.87-3.06 0-4.96 2.28-4.96 4.83 0 .88.26 1.49.66 1.96.18.22.21.31.14.56-.05.18-.16.62-.2.79-.07.26-.27.35-.49.26-1.37-.56-2.01-2.07-2.01-3.76 0-2.79 2.35-6.15 7.01-6.15 3.75 0 6.22 2.72 6.22 5.65 0 3.87-2.14 6.77-5.29 6.77-1.06 0-2.06-.57-2.4-1.21l-.65 2.51c-.24.9-.87 2.03-1.29 2.72.97.29 2 .45 3.06.45 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Shop Column -->
+    <div class="footer-col">
+      <h4 class="col-title">Shop</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/auth/login">My Account</a></li>
+      </ul>
+    </div>
+
+    <!-- Help Column -->
+    <div class="footer-col">
+      <h4 class="col-title">Help</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/contactus">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Newsletter Column -->
+    <div class="footer-col footer-newsletter">
+      <h4 class="col-title">Stay in the loop</h4>
+      <p class="newsletter-desc">New drops, exclusive offers and style inspo — straight to your inbox.</p>
+      <form class="newsletter-form" (ngSubmit)="onSubscribe($event)">
+        <div class="input-group">
+          <input
+            type="email"
+            placeholder="your@email.com"
+            class="newsletter-input"
+            [(ngModel)]="email"
+            name="email"
+            required
+          />
+          <button type="submit" class="newsletter-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </form>
+      <div class="trust-badges">
+        <div class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Secure Checkout</span>
+        </div>
+        <div class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <span>Free Returns</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <p class="copyright">© {{ currentYear }} Everything for You. All rights reserved.</p>
+    <div class="payment-icons">
+      <span class="payment-icon">VISA</span>
+      <span class="payment-icon">MC</span>
+      <span class="payment-icon">AMEX</span>
+      <span class="payment-icon">PayPal</span>
+    </div>
+  </div>
+</footer>
